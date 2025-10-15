@@ -14,6 +14,7 @@
                 @auth
                     @if (Auth::user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
+                        <a href="{{ route('admin.member-id.requests') }}" class="{{ request()->routeIs('admin.member-id.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Member ID Requests</a>
                         <a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*') || request()->routeIs('admin.books.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Books</a>
                         <a href="{{ route('admin.borrowings.index') }}" class="{{ request()->routeIs('admin.borrowings.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Borrowings</a>
                         <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Users</a>
@@ -27,6 +28,18 @@
                         <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
                         <a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Book Catalog</a>
                         <a href="{{ route('user.borrowings') }}" class="{{ request()->routeIs('user.borrowings') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">My Borrowings</a>
+                        
+                        <!-- Notifications Bell -->
+                        <a href="{{ route('notifications.index') }}" class="relative {{ request()->routeIs('notifications.*') ? 'text-primary-600' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            </svg>
+                            @if(auth()->user()->unreadNotificationsCount() > 0)
+                                <span class="absolute top-1 right-1 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+                                    {{ auth()->user()->unreadNotificationsCount() }}
+                                </span>
+                            @endif
+                        </a>
                     @endif
                 @else
                     <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Home</a>
@@ -87,6 +100,7 @@
             @auth
                 @if (Auth::user()->isAdmin())
                     <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Dashboard</a>
+                    <a href="{{ route('admin.member-id.requests') }}" class="{{ request()->routeIs('admin.member-id.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Member ID Requests</a>
                     <a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*') || request()->routeIs('admin.books.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Books</a>
                     <a href="{{ route('admin.borrowings.index') }}" class="{{ request()->routeIs('admin.borrowings.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Borrowings</a>
                     <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Users</a>

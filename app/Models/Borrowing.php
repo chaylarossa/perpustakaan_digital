@@ -23,7 +23,13 @@ class Borrowing extends Model
         'fine',
         'approved_by',
         'approved_at',
-        'rejection_reason'
+        'rejection_reason',
+        'penalty_agreement_accepted',
+        'penalty_rate',
+        'notification_sent',
+        'notification_sent_at',
+        'delivery_method_chosen',
+        'pickup_method',
     ];
 
     protected $casts = [
@@ -31,6 +37,11 @@ class Borrowing extends Model
         'due_date' => 'date',
         'return_date' => 'date',
         'approved_at' => 'datetime',
+        'penalty_agreement_accepted' => 'boolean',
+        'penalty_rate' => 'decimal:2',
+        'notification_sent' => 'boolean',
+        'notification_sent_at' => 'datetime',
+        'delivery_method_chosen' => 'boolean',
     ];
 
     /**
@@ -55,6 +66,14 @@ class Borrowing extends Model
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+    
+    /**
+     * Get the delivery request for the borrowing.
+     */
+    public function deliveryRequest()
+    {
+        return $this->hasOne(DeliveryRequest::class);
     }
     
     /**

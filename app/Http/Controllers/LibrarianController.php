@@ -47,7 +47,8 @@ class LibrarianController extends Controller
             $query->where(function($q) use ($search) {
                 $q->whereHas('user', function($userQuery) use ($search) {
                     $userQuery->where('name', 'like', "%{$search}%")
-                             ->orWhere('email', 'like', "%{$search}%");
+                             ->orWhere('email', 'like', "%{$search}%")
+                             ->orWhere('member_id', 'like', "%{$search}%");
                 })
                 ->orWhereHas('book', function($bookQuery) use ($search) {
                     $bookQuery->where('title', 'like', "%{$search}%");
@@ -56,6 +57,24 @@ class LibrarianController extends Controller
         }
 
         $borrowings = $query->orderBy('created_at', 'desc')->paginate(20)->withQueryString();
+        
+        // For each borrowing, load member history and late returns count
+        foreach ($borrowings as $borrowing) {
+            // Get borrowing history for this user
+            $borrowing->user->borrowingHistory = Borrowing::where('user_id', $borrowing->user_id)
+                ->where('status', 'returned')
+                ->with('book')
+                ->orderBy('updated_at', 'desc')
+                ->take(5)
+                ->get();
+            
+            // Count late returns
+            $borrowing->user->lateReturnsCount = Borrowing::where('user_id', $borrowing->user_id)
+                ->where('status', 'returned')
+                ->whereNotNull('return_date')
+                ->whereColumn('return_date', '>', 'due_date')
+                ->count();
+        }
 
         return view('librarian.borrowings.index', compact('borrowings'));
     }
@@ -117,40 +136,6 @@ class LibrarianController extends Controller
     }
 
     /**
-     * Search member by member ID
-     */
-    public function searchMember(Request $request)
-    {
-        $request->validate([
-            'member_id' => 'required|string'
-        ]);
-
-        $member = User::where('member_id', $request->member_id)->first();
-
-        if (!$member) {
-            return back()->with('error', 'Member ID not found.');
-        }
-
-        // Check active borrowings
-        $activeBorrowings = Borrowing::where('user_id', $member->id)
-            ->whereIn('status', ['pending', 'approved', 'borrowed', 'overdue'])
-            ->with('book')
-            ->get();
-
-        // Get pending requests for this member
-        $pendingRequests = Borrowing::where('user_id', $member->id)
-            ->where('status', 'pending')
-            ->with('book')
-            ->get();
-
-        return back()->with([
-            'member' => $member,
-            'activeBorrowings' => $activeBorrowings,
-            'pendingRequests' => $pendingRequests
-        ]);
-    }
-
-    /**
      * Approve borrowing request after ID verification
      */
     public function approveBorrowing(Request $request, Borrowing $borrowing)
@@ -166,6 +151,15 @@ class LibrarianController extends Controller
             $borrowing->status = 'rejected';
             $borrowing->save();
             
+            // Send rejection notification
+            \App\Models\Notification::create([
+                'user_id' => $borrowing->user_id,
+                'type' => 'borrowing_rejected',
+                'title' => 'Permintaan Peminjaman Ditolak',
+                'message' => 'Permintaan peminjaman buku "' . $borrowing->book->title . '" ditolak. Alasan: ' . $borrowing->librarian_notes,
+                'borrowing_id' => $borrowing->id,
+            ]);
+            
             return back()->with('warning', 'Book stock is unavailable. Rejection note has been sent to the member.');
         }
 
@@ -176,6 +170,31 @@ class LibrarianController extends Controller
 
         if ($hasOverdue) {
             return back()->with('error', 'Cannot approve. Member has overdue books that need to be returned first.');
+        }
+        
+        // Check member's late return history
+        $lateReturnsCount = Borrowing::where('user_id', $borrowing->user_id)
+            ->where('status', 'returned')
+            ->whereNotNull('return_date')
+            ->whereColumn('return_date', '>', 'due_date')
+            ->count();
+        
+        // Set penalty rate based on history
+        if ($lateReturnsCount > 0) {
+            // Member has late history - set high penalty rate
+            $borrowing->penalty_rate = 5000;
+            $borrowing->penalty_agreement_accepted = false; // Member needs to agree first
+            
+            // Update user's penalty info
+            $user = $borrowing->user;
+            $user->late_return_count = $lateReturnsCount;
+            $user->current_penalty_rate = 5000;
+            $user->high_penalty_agreement = false; // Reset, needs new agreement
+            $user->save();
+        } else {
+            // First time borrower or always on time - normal rate
+            $borrowing->penalty_rate = 1000;
+            $borrowing->penalty_agreement_accepted = true; // Auto-accept normal rate
         }
 
         $borrowing->status = 'approved';
@@ -188,8 +207,24 @@ class LibrarianController extends Controller
         }
         
         $borrowing->save();
+        
+        // Send approval notification
+        $message = 'Permintaan peminjaman buku "' . $borrowing->book->title . '" telah disetujui! ';
+        if ($lateReturnsCount > 0) {
+            $message .= 'PENTING: Karena Anda pernah terlambat mengembalikan buku, denda keterlambatan naik menjadi Rp 5.000/hari. Silakan setujui kebijakan denda baru dan pilih metode pengambilan buku.';
+        } else {
+            $message .= 'Silakan pilih metode pengambilan buku (ambil sendiri atau diantar).';
+        }
+        
+        \App\Models\Notification::create([
+            'user_id' => $borrowing->user_id,
+            'type' => 'borrowing_approved',
+            'title' => 'Permintaan Peminjaman Disetujui',
+            'message' => $message,
+            'borrowing_id' => $borrowing->id,
+        ]);
 
-        return back()->with('success', 'Borrowing request approved. Member can collect the book.');
+        return back()->with('success', 'Borrowing request approved. Notification sent to member.' . ($lateReturnsCount > 0 ? ' (High penalty rate applied - member needs to agree)' : ''));
     }
 
     /**
@@ -210,8 +245,17 @@ class LibrarianController extends Controller
         $borrowing->status = 'rejected';
         $borrowing->librarian_notes = $request->librarian_notes;
         $borrowing->save();
+        
+        // Send rejection notification
+        \App\Models\Notification::create([
+            'user_id' => $borrowing->user_id,
+            'type' => 'borrowing_rejected',
+            'title' => 'Permintaan Peminjaman Ditolak',
+            'message' => 'Permintaan peminjaman buku "' . $borrowing->book->title . '" ditolak. Alasan: ' . $borrowing->librarian_notes,
+            'borrowing_id' => $borrowing->id,
+        ]);
 
-        return back()->with('success', 'Borrowing request has been rejected with notes.');
+        return back()->with('success', 'Borrowing request has been rejected with notes. Notification sent to member.');
     }
 }
 

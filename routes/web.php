@@ -47,6 +47,21 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/books/{book}/borrow', [App\Http\Controllers\BorrowingController::class, 'borrow'])->name('books.borrow.submit');
     Route::post('/borrowings/{borrowing}/return', [App\Http\Controllers\BorrowingController::class, 'return'])->name('borrowings.return');
     
+    // Borrowing actions - penalty agreement, pickup method, delivery
+    Route::post('/borrowings/{borrowing}/accept-penalty', [App\Http\Controllers\BorrowingController::class, 'acceptPenaltyAgreement'])->name('borrowings.accept-penalty');
+    Route::post('/borrowings/{borrowing}/pickup-method', [App\Http\Controllers\BorrowingController::class, 'choosePickupMethod'])->name('borrowings.pickup-method');
+    Route::post('/borrowings/{borrowing}/delivery-request', [App\Http\Controllers\BorrowingController::class, 'submitDeliveryRequest'])->name('borrowings.delivery-request');
+    
+    // Member ID Request
+    Route::get('/member/request-id', [App\Http\Controllers\MemberIdRequestController::class, 'index'])->name('member.id.request');
+    Route::post('/member/request-id', [App\Http\Controllers\MemberIdRequestController::class, 'store'])->name('member.id.store');
+    
+    // Notifications
+    Route::get('/notifications', [App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{id}/read', [App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+    Route::get('/notifications/unread-count', [App\Http\Controllers\NotificationController::class, 'unreadCount'])->name('notifications.unread-count');
+    
     // Profile routes
     Route::get('/profile', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
@@ -69,6 +84,11 @@ Route::middleware(['auth', 'librarian'])->prefix('admin')->name('admin.')->group
 // Admin routes
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\LoanController::class, 'adminIndex'])->name('dashboard');
+    
+    // Member ID Requests
+    Route::get('/member-id-requests', [App\Http\Controllers\MemberIdRequestController::class, 'adminIndex'])->name('member-id.requests');
+    Route::post('/member-id/{id}/approve', [App\Http\Controllers\MemberIdRequestController::class, 'approve'])->name('member-id.approve');
+    Route::post('/member-id/{id}/reject', [App\Http\Controllers\MemberIdRequestController::class, 'reject'])->name('member-id.reject');
     
     // Categories management
     Route::resource('categories', App\Http\Controllers\CategoryController::class);
@@ -97,8 +117,7 @@ Route::middleware(['auth', 'librarian'])->prefix('librarian')->name('librarian.'
     Route::get('/dashboard', [App\Http\Controllers\LibrarianController::class, 'dashboard'])->name('dashboard');
     Route::get('/borrowings', [App\Http\Controllers\LibrarianController::class, 'borrowings'])->name('borrowings');
     
-    // Member verification and borrowing management
-    Route::post('/member/search', [App\Http\Controllers\LibrarianController::class, 'searchMember'])->name('member.search');
+    // Borrowing management
     Route::post('/borrowings/{borrowing}/approve', [App\Http\Controllers\LibrarianController::class, 'approveBorrowing'])->name('borrowings.approve');
     Route::post('/borrowings/{borrowing}/reject', [App\Http\Controllers\LibrarianController::class, 'rejectBorrowing'])->name('borrowings.reject');
     

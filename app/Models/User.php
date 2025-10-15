@@ -26,6 +26,13 @@ class User extends Authenticatable
         'phone_number',
         'address',
         'profile_picture',
+        'member_id_requested',
+        'member_id_approved',
+        'member_id_requested_at',
+        'member_id_approved_at',
+        'late_return_count',
+        'high_penalty_agreement',
+        'current_penalty_rate',
     ];
 
     /**
@@ -48,6 +55,12 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'member_id_requested' => 'boolean',
+            'member_id_approved' => 'boolean',
+            'high_penalty_agreement' => 'boolean',
+            'member_id_requested_at' => 'datetime',
+            'member_id_approved_at' => 'datetime',
+            'current_penalty_rate' => 'decimal:2',
         ];
     }
     
@@ -57,6 +70,30 @@ class User extends Authenticatable
     public function borrowings()
     {
         return $this->hasMany(Borrowing::class);
+    }
+    
+    /**
+     * Get the delivery requests for the user.
+     */
+    public function deliveryRequests()
+    {
+        return $this->hasMany(DeliveryRequest::class);
+    }
+    
+    /**
+     * Get the notifications for the user.
+     */
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class)->orderBy('created_at', 'desc');
+    }
+    
+    /**
+     * Get unread notifications count
+     */
+    public function unreadNotificationsCount()
+    {
+        return $this->notifications()->unread()->count();
     }
     
     /**

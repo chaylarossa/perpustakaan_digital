@@ -19,7 +19,9 @@
 </head>
 <body class="font-sans antialiased bg-gray-50 text-gray-900">
     <div class="min-h-screen flex flex-col">
-        @include('partials.navigation')
+        @unless(Route::currentRouteName() == 'login' || Route::currentRouteName() == 'register')
+            @include('partials.navigation')
+        @endunless
         
         <!-- Page Header -->
         @hasSection('header')
@@ -31,28 +33,38 @@
         @endif
         
         <!-- Content -->
-        <main class="flex-grow py-6">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                @if(session('success'))
-                    <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-                        <span class="block sm:inline">{{ session('success') }}</span>
-                    </div>
-                @endif
-                
-                @if(session('error'))
-                    <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-                        <span class="block sm:inline">{{ session('error') }}</span>
-                    </div>
-                @endif
-                
+        @if(Route::currentRouteName() == 'login' || Route::currentRouteName() == 'register')
+            <!-- Auth pages: full screen without max-width -->
+            <main class="flex-grow">
                 @yield('content')
-            </div>
-        </main>
+            </main>
+        @else
+            <!-- Regular pages: with container -->
+            <main class="flex-grow py-6">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    @if(session('success'))
+                        <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
+                            <span class="block sm:inline">{{ session('success') }}</span>
+                        </div>
+                    @endif
+                    
+                    @if(session('error'))
+                        <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+                            <span class="block sm:inline">{{ session('error') }}</span>
+                        </div>
+                    @endif
+                    
+                    @yield('content')
+                </div>
+            </main>
+        @endif
         
         <!-- Footer Section (full width) -->
-        @hasSection('footer')
-            @yield('footer')
-        @endif
+        @unless(Route::currentRouteName() == 'login' || Route::currentRouteName() == 'register')
+            @hasSection('footer')
+                @yield('footer')
+            @endif
+        @endunless
     </div>
     
     @stack('scripts')

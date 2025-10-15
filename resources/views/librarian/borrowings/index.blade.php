@@ -16,117 +16,19 @@
 @endsection
 
 @section('content')
-    <!-- Member ID Verification Section -->
-    <div class="bg-blue-50 border border-blue-200 rounded-lg shadow mb-6">
-        <div class="p-6">
-            <h3 class="text-lg font-medium text-blue-900 mb-4">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline-block mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+    <!-- Info Box -->
+    <div class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-6">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
                 </svg>
-                Verify Member ID
-            </h3>
-            
-            <form method="POST" action="{{ route('librarian.member.search') }}">
-                @csrf
-                <div class="flex gap-4">
-                    <div class="flex-1">
-                        <input type="text" name="member_id" placeholder="Enter Member ID (e.g., MEM000001)" 
-                               class="form-input block w-full" required>
-                    </div>
-                    <div>
-                        <button type="submit" class="btn btn-primary">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                            Search Member
-                        </button>
-                    </div>
-                </div>
-            </form>
-
-            @if(session('member'))
-                <div class="mt-6 bg-white rounded-lg border border-blue-300 p-4">
-                    <h4 class="font-medium text-gray-900 mb-3">Member Information</h4>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <span class="text-sm text-gray-500">Name:</span>
-                            <p class="font-medium">{{ session('member')->name }}</p>
-                        </div>
-                        <div>
-                            <span class="text-sm text-gray-500">Member ID:</span>
-                            <p class="font-medium text-blue-600">{{ session('member')->member_id }}</p>
-                        </div>
-                        <div>
-                            <span class="text-sm text-gray-500">Email:</span>
-                            <p class="font-medium">{{ session('member')->email }}</p>
-                        </div>
-                        <div>
-                            <span class="text-sm text-gray-500">Phone:</span>
-                            <p class="font-medium">{{ session('member')->phone_number ?? '-' }}</p>
-                        </div>
-                    </div>
-
-                    @if(session('activeBorrowings') && session('activeBorrowings')->count() > 0)
-                        <div class="mt-4">
-                            <h5 class="font-medium text-red-600 mb-2">Active Borrowings ({{ session('activeBorrowings')->count() }}):</h5>
-                            <ul class="list-disc list-inside text-sm text-gray-700">
-                                @foreach(session('activeBorrowings') as $borrowing)
-                                    <li>
-                                        {{ $borrowing->book->title }} - 
-                                        <span class="font-medium {{ $borrowing->status === 'overdue' ? 'text-red-600' : 'text-gray-900' }}">
-                                            {{ ucfirst($borrowing->status) }}
-                                        </span>
-                                        @if($borrowing->status === 'overdue')
-                                            <span class="text-red-600">(MUST RETURN FIRST)</span>
-                                        @endif
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    @if(session('pendingRequests') && session('pendingRequests')->count() > 0)
-                        <div class="mt-4">
-                            <h5 class="font-medium text-yellow-600 mb-2">Pending Requests ({{ session('pendingRequests')->count() }}):</h5>
-                            <div class="space-y-2">
-                                @foreach(session('pendingRequests') as $request)
-                                    <div class="flex items-start justify-between bg-yellow-50 p-3 rounded border border-yellow-200">
-                                        <div class="flex-1">
-                                            <div class="flex items-center gap-2">
-                                                <span class="text-sm font-medium">{{ $request->book->title }}</span>
-                                                @if($request->book->stock > 0)
-                                                    <span class="px-2 py-0.5 text-xs font-semibold rounded bg-green-100 text-green-700">
-                                                        Stock: {{ $request->book->stock }}
-                                                    </span>
-                                                @else
-                                                    <span class="px-2 py-0.5 text-xs font-semibold rounded bg-red-100 text-red-700">
-                                                        Out of Stock
-                                                    </span>
-                                                @endif
-                                            </div>
-                                            @if($request->user_notes)
-                                                <p class="text-xs text-gray-600 mt-1">Notes: {{ $request->user_notes }}</p>
-                                            @endif
-                                        </div>
-                                        <div class="flex gap-2 ml-3">
-                                            <button type="button" onclick="openApprovalModal({{ $request->id }}, '{{ $request->book->title }}', {{ $request->book->stock }})" 
-                                                    class="btn btn-sm bg-green-600 hover:bg-green-700 text-white">
-                                                Check & Approve
-                                            </button>
-                                            <button type="button" onclick="openRejectionModal({{ $request->id }}, '{{ $request->book->title }}')" 
-                                                    class="btn btn-sm bg-red-600 hover:bg-red-700 text-white">
-                                                Reject
-                                            </button>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    @else
-                        <p class="mt-4 text-sm text-green-600">✓ No pending requests for this member</p>
-                    @endif
-                </div>
-            @endif
+            </div>
+            <div class="ml-3">
+                <p class="text-sm text-blue-700">
+                    <strong>Alur Peminjaman:</strong> Member request → Pustakawan cek history & approve → Member terima notifikasi → Member pilih metode pengambilan (ambil sendiri / diantar)
+                </p>
+            </div>
         </div>
     </div>
 
@@ -170,38 +72,41 @@
                 <thead class="bg-gray-50">
                     <tr>
                         <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Member</th>
-                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Member ID</th>
                         <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Book</th>
                         <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">History</th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse($borrowings as $borrowing)
-                        <tr>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="flex items-center">
+                        <tr class="{{ $borrowing->status === 'pending' ? 'bg-yellow-50' : '' }}">
+                            <td class="px-6 py-4">
+                                <div class="flex items-start">
                                     <div class="flex-shrink-0 h-10 w-10">
                                         <img class="h-10 w-10 rounded-full" src="https://ui-avatars.com/api/?name={{ urlencode($borrowing->user->name) }}&background=3073ff&color=fff" alt="{{ $borrowing->user->name }}">
                                     </div>
-                                    <div class="ml-4">
+                                    <div class="ml-3">
                                         <div class="text-sm font-medium text-gray-900">{{ $borrowing->user->name }}</div>
-                                        <div class="text-sm text-gray-500">{{ $borrowing->user->email }}</div>
+                                        <div class="text-xs text-gray-500">{{ $borrowing->user->email }}</div>
+                                        @if($borrowing->user->member_id)
+                                            <span class="inline-block mt-1 px-2 py-0.5 text-xs font-mono font-semibold rounded bg-blue-100 text-blue-800">
+                                                {{ $borrowing->user->member_id }}
+                                            </span>
+                                        @endif
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                @if($borrowing->user->member_id)
-                                    <span class="px-2 py-1 text-xs font-mono font-semibold rounded bg-blue-100 text-blue-800">
-                                        {{ $borrowing->user->member_id }}
-                                    </span>
-                                @else
-                                    <span class="text-xs text-gray-400">-</span>
-                                @endif
-                            </td>
                             <td class="px-6 py-4">
-                                <div class="text-sm text-gray-900">{{ $borrowing->book->title }}</div>
-                                <div class="text-sm text-gray-500">{{ $borrowing->book->author }}</div>
+                                <div class="text-sm font-medium text-gray-900">{{ $borrowing->book->title }}</div>
+                                <div class="text-xs text-gray-500">{{ $borrowing->book->author }}</div>
+                                @if($borrowing->status === 'pending')
+                                    <div class="mt-1">
+                                        <span class="text-xs {{ $borrowing->book->stock > 0 ? 'text-green-600' : 'text-red-600' }}">
+                                            Stock: {{ $borrowing->book->stock }}
+                                        </span>
+                                    </div>
+                                @endif
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 @if($borrowing->status === 'pending')
@@ -229,15 +134,106 @@
                                         Rejected
                                     </span>
                                 @endif
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                
                                 @if($borrowing->due_date)
-                                    {{ \Carbon\Carbon::parse($borrowing->due_date)->format('d M Y') }}
+                                    <div class="mt-1 text-xs text-gray-500">
+                                        Due: {{ \Carbon\Carbon::parse($borrowing->due_date)->format('d M Y') }}
+                                    </div>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4">
+                                @if($borrowing->status === 'pending' && $borrowing->user->lateReturnsCount !== null)
+                                    <div class="text-sm">
+                                        <span class="font-medium {{ $borrowing->user->lateReturnsCount > 0 ? 'text-red-600' : 'text-green-600' }}">
+                                            {{ $borrowing->user->lateReturnsCount }} Late Returns
+                                        </span>
+                                        @if($borrowing->user->lateReturnsCount > 0)
+                                            <div class="mt-1">
+                                                <span class="px-2 py-0.5 text-xs font-semibold rounded bg-red-100 text-red-700">
+                                                    High Penalty: Rp 5.000/day
+                                                </span>
+                                            </div>
+                                        @else
+                                            <div class="mt-1 text-xs text-green-600">
+                                                Normal: Rp 1.000/day
+                                            </div>
+                                        @endif
+                                        
+                                        @if($borrowing->user->borrowingHistory && $borrowing->user->borrowingHistory->count() > 0)
+                                            <button type="button" onclick="toggleHistory({{ $borrowing->id }})" 
+                                                    class="mt-2 text-xs text-blue-600 hover:text-blue-800 underline">
+                                                View History ({{ $borrowing->user->borrowingHistory->count() }})
+                                            </button>
+                                        @endif
+                                    </div>
                                 @else
-                                    -
+                                    <span class="text-sm text-gray-400">-</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                @if($borrowing->status === 'pending')
+                                    <div class="flex gap-2">
+                                        <button type="button" 
+                                                onclick="openApprovalModal({{ $borrowing->id }}, '{{ addslashes($borrowing->book->title) }}', {{ $borrowing->book->stock }}, {{ $borrowing->user->lateReturnsCount ?? 0 }})" 
+                                                class="btn btn-sm bg-green-600 hover:bg-green-700 text-white">
+                                            Approve
+                                        </button>
+                                        <button type="button" 
+                                                onclick="openRejectionModal({{ $borrowing->id }}, '{{ addslashes($borrowing->book->title) }}')" 
+                                                class="btn btn-sm bg-red-600 hover:bg-red-700 text-white">
+                                            Reject
+                                        </button>
+                                    </div>
                                 @endif
                             </td>
                         </tr>
+                        
+                        <!-- Expandable History Row -->
+                        @if($borrowing->status === 'pending' && $borrowing->user->borrowingHistory && $borrowing->user->borrowingHistory->count() > 0)
+                            <tr id="history-{{ $borrowing->id }}" class="hidden bg-gray-50">
+                                <td colspan="5" class="px-6 py-4">
+                                    <div class="text-sm font-medium text-gray-700 mb-2">Borrowing History (Last 5):</div>
+                                    <div class="overflow-x-auto">
+                                        <table class="min-w-full text-xs">
+                                            <thead class="bg-gray-100">
+                                                <tr>
+                                                    <th class="px-3 py-2 text-left font-medium text-gray-600">Book</th>
+                                                    <th class="px-3 py-2 text-left font-medium text-gray-600">Borrowed</th>
+                                                    <th class="px-3 py-2 text-left font-medium text-gray-600">Due Date</th>
+                                                    <th class="px-3 py-2 text-left font-medium text-gray-600">Returned</th>
+                                                    <th class="px-3 py-2 text-left font-medium text-gray-600">Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach($borrowing->user->borrowingHistory as $history)
+                                                    @php
+                                                        $isLate = $history->return_date && $history->return_date > $history->due_date;
+                                                    @endphp
+                                                    <tr class="{{ $isLate ? 'bg-red-50' : '' }}">
+                                                        <td class="px-3 py-2">{{ $history->book->title }}</td>
+                                                        <td class="px-3 py-2">{{ $history->borrow_date?->format('d M Y') }}</td>
+                                                        <td class="px-3 py-2">{{ $history->due_date?->format('d M Y') }}</td>
+                                                        <td class="px-3 py-2">{{ $history->return_date?->format('d M Y') }}</td>
+                                                        <td class="px-3 py-2">
+                                                            @if($isLate)
+                                                                <span class="text-red-600 font-semibold">LATE</span>
+                                                                @if($history->return_date && $history->due_date)
+                                                                    <span class="text-red-500">
+                                                                        ({{ $history->due_date->diffInDays($history->return_date) }} days)
+                                                                    </span>
+                                                                @endif
+                                                            @else
+                                                                <span class="text-green-600">On Time</span>
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endif
                     @empty
                         <tr>
                             <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
@@ -316,6 +312,21 @@
                                     <label for="approval_notes" class="form-label">Notes (Optional)</label>
                                     <textarea name="librarian_notes" id="approval_notes" rows="2" class="form-input mt-1 block w-full" placeholder="Add any notes for the member..."></textarea>
                                 </div>
+                                
+                                <!-- Penalty Agreement Warning -->
+                                <div class="mt-4 hidden" id="penaltyAgreementWarning">
+                                    <div class="bg-red-50 border border-red-200 rounded p-3">
+                                        <p class="text-sm font-semibold text-red-800 mb-1">⚠️ Perhatian: Member Pernah Terlambat</p>
+                                        <p class="text-xs text-red-600 mb-2">
+                                            Member ini pernah terlambat mengembalikan buku sebelumnya. 
+                                            Dengan menyetujui peminjaman ini, member akan dikenakan 
+                                            <strong>denda Rp 5.000/hari</strong> (bukan Rp 1.000/hari) jika terlambat.
+                                        </p>
+                                        <p class="text-xs text-red-600">
+                                            Member akan diminta menyetujui kebijakan denda baru setelah approval.
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -378,6 +389,11 @@
     </div>
 
     <script>
+        function toggleHistory(borrowingId) {
+            const historyRow = document.getElementById(`history-${borrowingId}`);
+            historyRow.classList.toggle('hidden');
+        }
+        
         function openExtendModal(borrowingId) {
             const modal = document.getElementById('extendModal');
             const form = document.getElementById('extendForm');
@@ -390,7 +406,7 @@
             modal.classList.add('hidden');
         }
 
-        function openApprovalModal(borrowingId, bookTitle, stock) {
+        function openApprovalModal(borrowingId, bookTitle, stock, lateReturnsCount = 0) {
             const modal = document.getElementById('approvalModal');
             const form = document.getElementById('approvalForm');
             form.action = `/librarian/borrowings/${borrowingId}/approve`;
@@ -404,6 +420,14 @@
             } else {
                 stockStatus.innerHTML = '<span class="text-red-600 font-medium">✗ Out of Stock - Request will be auto-rejected</span>';
                 stockStatus.className = 'text-sm mt-1';
+            }
+            
+            // Show penalty warning if member has late returns
+            const penaltyWarning = document.getElementById('penaltyAgreementWarning');
+            if (lateReturnsCount > 0) {
+                penaltyWarning.classList.remove('hidden');
+            } else {
+                penaltyWarning.classList.add('hidden');
             }
             
             modal.classList.remove('hidden');

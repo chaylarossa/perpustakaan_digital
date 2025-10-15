@@ -127,6 +127,37 @@
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             @if($borrowing->status === 'pending')
                                                 <span class="text-gray-500 text-sm">Waiting for approval</span>
+                                            @elseif($borrowing->status === 'approved')
+                                                <!-- Approved - Need Member Action -->
+                                                @if($borrowing->penalty_rate > 1000 && !$borrowing->penalty_agreement_accepted)
+                                                    <!-- Need to accept high penalty rate -->
+                                                    <button type="button" 
+                                                            onclick="openPenaltyAgreementModal({{ $borrowing->id }}, {{ $borrowing->penalty_rate }})"
+                                                            class="btn btn-sm bg-red-600 hover:bg-red-700 text-white">
+                                                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                                        </svg>
+                                                        Setujui Denda Baru
+                                                    </button>
+                                                @elseif(!$borrowing->delivery_method_chosen)
+                                                    <!-- Need to choose pickup method -->
+                                                    <button type="button" 
+                                                            onclick="openPickupMethodModal({{ $borrowing->id }}, '{{ addslashes($borrowing->book->title) }}')"
+                                                            class="btn btn-sm bg-green-600 hover:bg-green-700 text-white">
+                                                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                                        </svg>
+                                                        Pilih Pengambilan
+                                                    </button>
+                                                @else
+                                                    <!-- Method chosen - waiting for librarian to process -->
+                                                    <div class="text-sm text-gray-600">
+                                                        <span class="inline-flex items-center px-2 py-1 rounded bg-blue-100 text-blue-800">
+                                                            {{ $borrowing->pickup_method === 'self-pickup' ? '📍 Ambil Sendiri' : '🚚 Diantar' }}
+                                                        </span>
+                                                        <p class="text-xs text-gray-500 mt-1">Menunggu proses</p>
+                                                    </div>
+                                                @endif
                                             @else
                                                 <form action="{{ route('borrowings.return', $borrowing->id) }}" method="POST">
                                                     @csrf
@@ -243,4 +274,350 @@
             @endif
         </div>
     </div>
+
+    <!-- Penalty Agreement Modal -->
+    <div id="penaltyAgreementModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">⚠️ Perjanjian Denda Baru</h3>
+                    <button onclick="closePenaltyAgreementModal()" class="text-gray-400 hover:text-gray-500">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Content -->
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+                    <p class="text-sm text-red-800 mb-2">
+                        <strong>Informasi Penting:</strong>
+                    </p>
+                    <p class="text-sm text-gray-700">
+                        Anda pernah terlambat mengembalikan buku sebelumnya. Oleh karena itu, <strong class="text-red-700">denda keterlambatan untuk peminjaman ini meningkat</strong>.
+                    </p>
+                </div>
+
+                <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm text-gray-600">Denda Normal:</span>
+                        <span class="text-sm line-through text-gray-400">Rp 1.000 / hari</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-semibold text-gray-900">Denda Baru Anda:</span>
+                        <span id="penaltyRateDisplay" class="text-lg font-bold text-red-600">Rp 5.000 / hari</span>
+                    </div>
+                </div>
+
+                <!-- Agreement Checkbox -->
+                <form id="penaltyAgreementForm" method="POST">
+                    @csrf
+                    <div class="mb-4">
+                        <label class="flex items-start cursor-pointer">
+                            <input type="checkbox" id="penaltyAgreementCheckbox" class="mt-1 h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" required>
+                            <span class="ml-2 text-sm text-gray-700">
+                                Saya memahami dan menyetujui kebijakan denda baru sebesar <strong class="text-red-700">Rp 5.000/hari</strong> untuk setiap keterlambatan pengembalian buku.
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex gap-3">
+                        <button type="button" onclick="closePenaltyAgreementModal()" 
+                                class="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                            Batal
+                        </button>
+                        <button type="submit" 
+                                class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+                            Setujui & Lanjutkan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pickup Method Selection Modal -->
+    <div id="pickupMethodModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-full max-w-lg shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">📦 Pilih Metode Pengambilan Buku</h3>
+                    <button onclick="closePickupMethodModal()" class="text-gray-400 hover:text-gray-500">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <p id="pickupBookTitle" class="text-sm text-gray-600 mb-4"></p>
+
+                <!-- Options -->
+                <div class="space-y-3 mb-6">
+                    <!-- Self Pickup -->
+                    <div class="border-2 border-gray-200 rounded-lg p-4 hover:border-indigo-500 cursor-pointer transition" 
+                         onclick="selectPickupMethod('self-pickup')">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex-1">
+                                <h4 class="text-base font-semibold text-gray-900">Ambil Sendiri di Perpustakaan</h4>
+                                <p class="text-sm text-gray-600 mt-1">Datang langsung ke perpustakaan untuk mengambil buku</p>
+                                <p class="text-xs text-green-600 font-semibold mt-2">✓ GRATIS - Tidak ada biaya</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Delivery -->
+                    <div class="border-2 border-gray-200 rounded-lg p-4 hover:border-purple-500 cursor-pointer transition" 
+                         onclick="selectPickupMethod('delivery')">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4 flex-1">
+                                <h4 class="text-base font-semibold text-gray-900">Antar ke Alamat Saya</h4>
+                                <p class="text-sm text-gray-600 mt-1">Buku akan diantarkan ke alamat Anda</p>
+                                <div class="flex gap-2 mt-2">
+                                    <span class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">Regular (2 hari): Rp 15.000</span>
+                                    <span class="text-xs bg-pink-100 text-pink-800 px-2 py-1 rounded">Express (1 hari): Rp 30.000</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Library Address Modal (Self Pickup) -->
+    <div id="libraryAddressModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">📍 Alamat Perpustakaan</h3>
+                    <button onclick="closeLibraryAddressModal()" class="text-gray-400 hover:text-gray-500">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg p-4 mb-4">
+                    <div class="text-center mb-3">
+                        <svg class="w-16 h-16 mx-auto text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"></path>
+                        </svg>
+                    </div>
+                    <h4 class="font-semibold text-gray-900 mb-2">Perpustakaan Pustaloka</h4>
+                    <p class="text-sm text-gray-700">
+                        Jl. Pendidikan No. 123<br>
+                        Jakarta Timur, DKI Jakarta 13220<br>
+                        Indonesia
+                    </p>
+                    <div class="mt-3 pt-3 border-t border-gray-200">
+                        <p class="text-xs text-gray-600">
+                            <strong>Jam Operasional:</strong><br>
+                            Senin - Jumat: 08:00 - 17:00<br>
+                            Sabtu: 08:00 - 15:00<br>
+                            Minggu & Libur: Tutup
+                        </p>
+                    </div>
+                </div>
+
+                <form id="selfPickupForm" method="POST">
+                    @csrf
+                    <button type="submit" class="w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">
+                        ✓ Konfirmasi - Saya Akan Ambil Sendiri
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delivery Form Modal -->
+    <div id="deliveryFormModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
+        <div class="relative top-10 mx-auto p-5 border w-full max-w-lg shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">🚚 Form Pengantaran Buku</h3>
+                    <button onclick="closeDeliveryFormModal()" class="text-gray-400 hover:text-gray-500">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <form id="deliveryRequestForm" method="POST">
+                    @csrf
+                    
+                    <!-- Delivery Address -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Alamat Pengantaran</label>
+                        <textarea name="delivery_address" rows="3" required
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                                  placeholder="Masukkan alamat lengkap untuk pengantaran...">{{ auth()->user()->address ?? '' }}</textarea>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nomor Telepon</label>
+                        <input type="text" name="phone_number" required
+                               value="{{ auth()->user()->phone ?? '' }}"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                               placeholder="08xxxxxxxxxx">
+                    </div>
+
+                    <!-- Delivery Speed -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Kecepatan Pengantaran</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-purple-500 transition">
+                                <input type="radio" name="delivery_speed" value="regular" checked
+                                       onchange="updateDeliveryCost()"
+                                       class="h-4 w-4 text-purple-600 border-gray-300 focus:ring-purple-500">
+                                <div class="ml-3 flex-1">
+                                    <span class="font-medium text-gray-900">Regular (2 hari)</span>
+                                    <span class="float-right text-purple-600 font-semibold">Rp 15.000</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-pink-500 transition">
+                                <input type="radio" name="delivery_speed" value="express"
+                                       onchange="updateDeliveryCost()"
+                                       class="h-4 w-4 text-pink-600 border-gray-300 focus:ring-pink-500">
+                                <div class="ml-3 flex-1">
+                                    <span class="font-medium text-gray-900">Express (1 hari)</span>
+                                    <span class="float-right text-pink-600 font-semibold">Rp 30.000</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Cost Summary -->
+                    <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Total Biaya Pengantaran:</span>
+                            <span id="deliveryCostDisplay" class="text-xl font-bold text-purple-600">Rp 15.000</span>
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="flex gap-3">
+                        <button type="button" onclick="closeDeliveryFormModal()" 
+                                class="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+                            Batal
+                        </button>
+                        <button type="submit" 
+                                class="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+                            Kirim Permintaan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentBorrowingId = null;
+        let currentPenaltyRate = null;
+
+        // Penalty Agreement Modal
+        function openPenaltyAgreementModal(borrowingId, penaltyRate) {
+            currentBorrowingId = borrowingId;
+            currentPenaltyRate = penaltyRate;
+            
+            document.getElementById('penaltyRateDisplay').textContent = 'Rp ' + penaltyRate.toLocaleString('id-ID') + ' / hari';
+            document.getElementById('penaltyAgreementForm').action = `/borrowings/${borrowingId}/accept-penalty`;
+            document.getElementById('penaltyAgreementModal').classList.remove('hidden');
+        }
+
+        function closePenaltyAgreementModal() {
+            document.getElementById('penaltyAgreementModal').classList.add('hidden');
+            document.getElementById('penaltyAgreementCheckbox').checked = false;
+        }
+
+        // Pickup Method Modal
+        function openPickupMethodModal(borrowingId, bookTitle) {
+            currentBorrowingId = borrowingId;
+            document.getElementById('pickupBookTitle').textContent = 'Buku: ' + bookTitle;
+            document.getElementById('pickupMethodModal').classList.remove('hidden');
+        }
+
+        function closePickupMethodModal() {
+            document.getElementById('pickupMethodModal').classList.add('hidden');
+        }
+
+        function selectPickupMethod(method) {
+            if (method === 'self-pickup') {
+                closePickupMethodModal();
+                openLibraryAddressModal();
+            } else {
+                closePickupMethodModal();
+                openDeliveryFormModal();
+            }
+        }
+
+        // Library Address Modal (Self Pickup)
+        function openLibraryAddressModal() {
+            document.getElementById('selfPickupForm').action = `/borrowings/${currentBorrowingId}/pickup-method`;
+            document.getElementById('libraryAddressModal').classList.remove('hidden');
+        }
+
+        function closeLibraryAddressModal() {
+            document.getElementById('libraryAddressModal').classList.add('hidden');
+        }
+
+        // Delivery Form Modal
+        function openDeliveryFormModal() {
+            document.getElementById('deliveryRequestForm').action = `/borrowings/${currentBorrowingId}/delivery-request`;
+            document.getElementById('deliveryFormModal').classList.remove('hidden');
+        }
+
+        function closeDeliveryFormModal() {
+            document.getElementById('deliveryFormModal').classList.add('hidden');
+        }
+
+        function updateDeliveryCost() {
+            const speed = document.querySelector('input[name="delivery_speed"]:checked').value;
+            const cost = speed === 'regular' ? 15000 : 30000;
+            document.getElementById('deliveryCostDisplay').textContent = 'Rp ' + cost.toLocaleString('id-ID');
+        }
+
+        // Handle form submissions
+        document.getElementById('penaltyAgreementForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            this.submit();
+        });
+
+        document.getElementById('selfPickupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Create hidden input for pickup_method
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'pickup_method';
+            input.value = 'self-pickup';
+            this.appendChild(input);
+            
+            this.submit();
+        });
+
+        document.getElementById('deliveryRequestForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            this.submit();
+        });
+    </script>
 @endsection

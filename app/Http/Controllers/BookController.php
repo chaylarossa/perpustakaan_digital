@@ -155,6 +155,11 @@ class BookController extends Controller
      */
     public function edit(string $id)
     {
+        // Allow both admin and librarian to edit books
+        if (!auth()->user()->isAdmin() && !auth()->user()->isLibrarian()) {
+            abort(403, 'Unauthorized action.');
+        }
+        
         $book = \App\Models\Book::findOrFail($id);
         $categories = \App\Models\Category::all();
         
@@ -166,6 +171,11 @@ class BookController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        // Allow both admin and librarian to update books
+        if (!auth()->user()->isAdmin() && !auth()->user()->isLibrarian()) {
+            abort(403, 'Unauthorized action.');
+        }
+        
         $book = \App\Models\Book::findOrFail($id);
         
         $request->validate([

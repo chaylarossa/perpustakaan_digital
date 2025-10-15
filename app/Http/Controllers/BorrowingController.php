@@ -82,6 +82,11 @@ class BorrowingController extends Controller
             return back()->with('error', 'Only library members can borrow books. This feature is not available for administrators and librarians.');
         }
         
+        // Check if user has Member ID approved - REQUIREMENT: Must have approved Member ID before borrowing
+        if (!auth()->user()->member_id_approved || !auth()->user()->member_id) {
+            return redirect()->route('member.id.request')->with('error', 'You must have an approved Member ID before you can borrow books. Please request one first.');
+        }
+        
         // Check if user has unreturned books (check any active borrowing without return date)
         $hasUnreturnedBooks = \App\Models\Borrowing::where('user_id', auth()->id())
             ->whereIn('status', ['pending', 'approved', 'borrowed', 'overdue'])
@@ -140,6 +145,11 @@ class BorrowingController extends Controller
         // Check if user is admin or librarian - only members can borrow books
         if (auth()->user()->isAdmin() || auth()->user()->isLibrarian()) {
             return back()->with('error', 'Only library members can borrow books. This feature is not available for administrators and librarians.');
+        }
+        
+        // Check if user has Member ID approved - REQUIREMENT: Must have approved Member ID before borrowing
+        if (!auth()->user()->member_id_approved || !auth()->user()->member_id) {
+            return redirect()->route('member.id.request')->with('error', 'You must have an approved Member ID before you can borrow books. Please request one first.');
         }
         
         // Check if user has unreturned books (check any active borrowing without return date)
@@ -323,5 +333,110 @@ class BorrowingController extends Controller
         $borrowing->save();
         
         return back()->with('success', 'Borrowing request rejected.');
+    }
+    
+    /**
+     * Accept penalty agreement (for members with late return history)
+     */
+    public function acceptPenaltyAgreement($id)
+    {
+        $borrowing = \App\Models\Borrowing::findOrFail($id);
+        
+        // Verify ownership
+        if ($borrowing->user_id !== auth()->id()) {
+            return back()->with('error', 'Unauthorized action.');
+        }
+        
+        // Verify status
+        if ($borrowing->status !== 'approved') {
+            return back()->with('error', 'Borrowing is not in approved status.');
+        }
+        
+        // Update penalty agreement
+        $borrowing->penalty_agreement_accepted = true;
+        $borrowing->save();
+        
+        return redirect()->route('user.borrowings')->with('success', 'Perjanjian denda berhasil disetujui. Silakan pilih metode pengambilan buku.');
+    }
+    
+    /**
+     * Choose pickup method (self-pickup or delivery)
+     */
+    public function choosePickupMethod(Request $request, $id)
+    {
+        $borrowing = \App\Models\Borrowing::findOrFail($id);
+        
+        // Verify ownership
+        if ($borrowing->user_id !== auth()->id()) {
+            return back()->with('error', 'Unauthorized action.');
+        }
+        
+        // Verify status
+        if ($borrowing->status !== 'approved') {
+            return back()->with('error', 'Borrowing is not in approved status.');
+        }
+        
+        // Verify penalty agreement if needed
+        if ($borrowing->penalty_rate > 1000 && !$borrowing->penalty_agreement_accepted) {
+            return back()->with('error', 'Anda harus menyetujui perjanjian denda terlebih dahulu.');
+        }
+        
+        // Update pickup method
+        $borrowing->pickup_method = 'self-pickup';
+        $borrowing->delivery_method_chosen = true;
+        $borrowing->save();
+        
+        return redirect()->route('user.borrowings')->with('success', '✓ Metode pengambilan berhasil dipilih! Silakan datang ke perpustakaan untuk mengambil buku.');
+    }
+    
+    /**
+     * Submit delivery request
+     */
+    public function submitDeliveryRequest(Request $request, $id)
+    {
+        $borrowing = \App\Models\Borrowing::findOrFail($id);
+        
+        // Verify ownership
+        if ($borrowing->user_id !== auth()->id()) {
+            return back()->with('error', 'Unauthorized action.');
+        }
+        
+        // Verify status
+        if ($borrowing->status !== 'approved') {
+            return back()->with('error', 'Borrowing is not in approved status.');
+        }
+        
+        // Verify penalty agreement if needed
+        if ($borrowing->penalty_rate > 1000 && !$borrowing->penalty_agreement_accepted) {
+            return back()->with('error', 'Anda harus menyetujui perjanjian denda terlebih dahulu.');
+        }
+        
+        // Validate request
+        $request->validate([
+            'delivery_address' => 'required|string|max:500',
+            'phone_number' => 'required|string|max:20',
+            'delivery_speed' => 'required|in:regular,express',
+        ]);
+        
+        // Calculate delivery cost
+        $deliveryCost = $request->delivery_speed === 'regular' ? 15000 : 30000;
+        
+        // Create delivery request
+        $deliveryRequest = \App\Models\DeliveryRequest::create([
+            'borrowing_id' => $borrowing->id,
+            'user_id' => auth()->id(),
+            'delivery_address' => $request->delivery_address,
+            'phone_number' => $request->phone_number,
+            'delivery_speed' => $request->delivery_speed,
+            'delivery_cost' => $deliveryCost,
+            'status' => 'pending',
+        ]);
+        
+        // Update borrowing
+        $borrowing->pickup_method = 'delivery';
+        $borrowing->delivery_method_chosen = true;
+        $borrowing->save();
+        
+        return redirect()->route('user.borrowings')->with('success', '🚚 Permintaan pengantaran berhasil dikirim! Buku akan segera diantarkan ke alamat Anda.');
     }
 }
