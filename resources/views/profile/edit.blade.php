@@ -7,9 +7,9 @@
 @endsection
 
 @section('content')
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 {{ auth()->user()->isAdmin() || auth()->user()->isLibrarian() ? '' : 'lg:grid-cols-3' }} gap-6">
         <!-- Profile Information -->
-        <div class="lg:col-span-2">
+        <div class="{{ auth()->user()->isAdmin() || auth()->user()->isLibrarian() ? '' : 'lg:col-span-2' }}">
             <div class="bg-white shadow overflow-hidden sm:rounded-lg">
                 <div class="px-4 py-5 sm:px-6 flex justify-between items-center">
                     <div>
@@ -28,12 +28,39 @@
                 <div id="view-mode">
                     <dl>
                         <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <dt class="text-sm font-medium text-gray-500">Profile Picture</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                                @if(auth()->user()->profile_picture)
+                                    <img class="h-20 w-20 rounded-full object-cover" src="{{ asset('storage/' . auth()->user()->profile_picture) }}" alt="Profile">
+                                @else
+                                    <img class="h-20 w-20 rounded-full" src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name) }}&background=3073ff&color=fff&size=128" alt="Profile">
+                                @endif
+                            </dd>
+                        </div>
+                        <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                             <dt class="text-sm font-medium text-gray-500">Full name</dt>
                             <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ auth()->user()->name }}</dd>
                         </div>
                         <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                             <dt class="text-sm font-medium text-gray-500">Email address</dt>
                             <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ auth()->user()->email }}</dd>
+                        </div>
+                        @if(auth()->user()->member_id)
+                        <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <dt class="text-sm font-medium text-gray-500">Member ID</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                                <span class="font-mono font-bold text-primary-600">{{ auth()->user()->member_id }}</span>
+                                <p class="text-xs text-gray-500 mt-1">Show this ID to librarian when borrowing books</p>
+                            </dd>
+                        </div>
+                        @endif
+                        <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <dt class="text-sm font-medium text-gray-500">Phone Number</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ auth()->user()->phone_number ?? '-' }}</dd>
+                        </div>
+                        <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                            <dt class="text-sm font-medium text-gray-500">Address</dt>
+                            <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ auth()->user()->address ?? '-' }}</dd>
                         </div>
                         <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                             <dt class="text-sm font-medium text-gray-500">Account type</dt>
@@ -58,20 +85,65 @@
                 
                 <!-- Edit Mode -->
                 <div id="edit-mode" class="hidden">
-                    <form action="{{ route('profile.update') }}" method="POST" class="p-6 space-y-6">
+                    <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-6">
                         @csrf
                         @method('PUT')
+                        
+                        <!-- Profile Picture -->
+                        <div>
+                            <label class="form-label">Profile Picture</label>
+                            <div class="mt-2 flex items-center space-x-6">
+                                <div class="flex-shrink-0">
+                                    @if(auth()->user()->profile_picture)
+                                        <img id="preview-image" class="h-24 w-24 rounded-full object-cover" src="{{ asset('storage/' . auth()->user()->profile_picture) }}" alt="Profile">
+                                    @else
+                                        <img id="preview-image" class="h-24 w-24 rounded-full" src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name) }}&background=3073ff&color=fff&size=128" alt="Profile">
+                                    @endif
+                                </div>
+                                <div class="flex-1">
+                                    <input type="file" name="profile_picture" id="profile_picture" accept="image/*" class="form-input" onchange="previewProfilePicture(event)">
+                                    <p class="mt-1 text-xs text-gray-500">JPG, PNG, GIF up to 10MB</p>
+                                    @error('profile_picture')
+                                        <span class="text-red-500 text-sm mt-1">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
                         
                         <!-- Name -->
                         <div>
                             <label for="name" class="form-label">Name</label>
-                            <input type="text" name="name" id="name" value="{{ auth()->user()->name }}" class="form-input mt-1 block w-full" required>
+                            <input type="text" name="name" id="name" value="{{ old('name', auth()->user()->name) }}" class="form-input mt-1 block w-full" required>
+                            @error('name')
+                                <span class="text-red-500 text-sm mt-1">{{ $message }}</span>
+                            @enderror
                         </div>
                         
                         <!-- Email -->
                         <div>
                             <label for="email" class="form-label">Email</label>
-                            <input type="email" name="email" id="email" value="{{ auth()->user()->email }}" class="form-input mt-1 block w-full" required>
+                            <input type="email" name="email" id="email" value="{{ old('email', auth()->user()->email) }}" class="form-input mt-1 block w-full" required>
+                            @error('email')
+                                <span class="text-red-500 text-sm mt-1">{{ $message }}</span>
+                            @enderror
+                        </div>
+                        
+                        <!-- Phone Number -->
+                        <div>
+                            <label for="phone_number" class="form-label">Phone Number</label>
+                            <input type="text" name="phone_number" id="phone_number" value="{{ old('phone_number', auth()->user()->phone_number) }}" class="form-input mt-1 block w-full">
+                            @error('phone_number')
+                                <span class="text-red-500 text-sm mt-1">{{ $message }}</span>
+                            @enderror
+                        </div>
+                        
+                        <!-- Address -->
+                        <div>
+                            <label for="address" class="form-label">Address</label>
+                            <textarea name="address" id="address" rows="3" class="form-input mt-1 block w-full">{{ old('address', auth()->user()->address) }}</textarea>
+                            @error('address')
+                                <span class="text-red-500 text-sm mt-1">{{ $message }}</span>
+                            @enderror
                         </div>
                         
                         <!-- Buttons -->
@@ -128,6 +200,7 @@
         </div>
         
         <!-- Stats Panel -->
+        @if(!auth()->user()->isAdmin() && !auth()->user()->isLibrarian())
         <div class="lg:col-span-1">
             <div class="bg-white shadow overflow-hidden sm:rounded-lg">
                 <div class="px-4 py-5 sm:px-6">
@@ -167,6 +240,7 @@
                 </a>
             </div>
         </div>
+        @endif
     </div>
     
     <script>
@@ -180,6 +254,21 @@
             } else {
                 viewMode.classList.add('hidden');
                 editMode.classList.remove('hidden');
+            }
+        }
+
+        function previewProfilePicture(event) {
+            const input = event.target;
+            const preview = document.getElementById('preview-image');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                };
+                
+                reader.readAsDataURL(input.files[0]);
             }
         }
     </script>

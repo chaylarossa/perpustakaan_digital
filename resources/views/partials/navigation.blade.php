@@ -7,27 +7,31 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-primary-600" viewBox="0 0 20 20" fill="currentColor">
                         <path d="M9 4.804A1 1 0 0 0 7.998 4H5.997a2 2 0 0 0-2 2v12c0 1.105.895 2 2 2h8.001a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2.002a1 1 0 0 0-1.001.804L10 7H8L9 4.804z"/>
                     </svg>
-                    <span class="ml-2 text-xl font-bold text-gray-800">{{ config('app.name', 'Digital Library') }}</span>
+                    <span class="ml-2 text-xl font-bold text-gray-800">Pustaloka</span>
                 </a>
             </div>            <!-- Navigation Links -->
             <div class="hidden space-x-8 sm:flex sm:items-center sm:ml-6">
-                <a href="{{ route('home') }}" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium">Home</a>
                 @auth
                     @if (Auth::user()->isAdmin())
-                        <a href="{{ route('admin.dashboard') }}" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium">Admin Dashboard</a>
-                        <a href="{{ route('admin.books.index') }}" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium">Manage Books</a>
-                        <a href="{{ route('admin.categories.index') }}" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium">Categories</a>
-                        <a href="{{ route('admin.borrowings.index') }}" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium">Borrowing Requests</a>
-                        <a href="{{ route('admin.reports') }}" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium">Reports</a>
+                        <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
+                        <a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*') || request()->routeIs('admin.books.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Books</a>
+                        <a href="{{ route('admin.borrowings.index') }}" class="{{ request()->routeIs('admin.borrowings.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Borrowings</a>
+                        <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Users</a>
+                        <a href="{{ route('admin.reports') }}" class="{{ request()->routeIs('admin.reports*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Reports</a>
+                    @elseif (Auth::user()->isLibrarian())
+                        <a href="{{ route('librarian.dashboard') }}" class="{{ request()->routeIs('librarian.dashboard') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
+                        <a href="{{ route('librarian.borrowings') }}" class="{{ request()->routeIs('librarian.borrowings*') && !request()->routeIs('librarian.reports*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Manage Borrowings</a>
+                        <a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Book Catalog</a>
+                        <a href="{{ route('librarian.reports') }}" class="{{ request()->routeIs('librarian.reports*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Reports</a>
                     @else
-                        <a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
-                        <a href="{{ route('books.index') }}" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium">Book Catalog</a>
-                        <a href="{{ route('user.borrowings') }}" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium">My Borrowings</a>
+                        <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
+                        <a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Book Catalog</a>
+                        <a href="{{ route('user.borrowings') }}" class="{{ request()->routeIs('user.borrowings') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">My Borrowings</a>
                     @endif
                 @else
-                    <a href="{{ route('books.index') }}" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium">Book Catalog</a>
+                    <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                    <a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} px-3 py-2 rounded-md text-sm font-medium">Book Catalog</a>
                 @endauth
-                <a href="#" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium">About</a>
             </div>
 
             <!-- User Menu -->
@@ -44,6 +48,7 @@
                     <div class="ml-3 relative">
                         <div>
                             <button type="button" class="flex items-center text-sm font-medium text-gray-700 hover:text-primary-600 focus:outline-none transition duration-150 ease-in-out" id="user-menu-button" aria-expanded="false" aria-haspopup="true" onclick="document.getElementById('user-menu').classList.toggle('hidden')">
+                                <img class="h-8 w-8 rounded-full object-cover mr-2" src="{{ Auth::user()->profile_picture ? asset('storage/' . Auth::user()->profile_picture) : 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name) . '&background=3073ff&color=fff' }}" alt="{{ Auth::user()->name }}">
                                 <span class="mr-2">{{ Auth::user()->name }}</span>
                                 <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                                     <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
@@ -79,23 +84,27 @@
       <!-- Mobile menu -->
     <div class="hidden sm:hidden" id="mobile-menu">
         <div class="pt-2 pb-3 space-y-1">
-            <a href="{{ route('home') }}" class="text-primary-600 block px-3 py-2 rounded-md text-base font-medium">Home</a>
             @auth
                 @if (Auth::user()->isAdmin())
-                    <a href="{{ route('admin.dashboard') }}" class="text-gray-600 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium">Admin Dashboard</a>
-                    <a href="{{ route('admin.books.index') }}" class="text-gray-600 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium">Manage Books</a>
-                    <a href="{{ route('admin.categories.index') }}" class="text-gray-600 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium">Categories</a>
-                    <a href="{{ route('admin.borrowings.index') }}" class="text-gray-600 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium">Borrowing Requests</a>
-                    <a href="{{ route('admin.reports') }}" class="text-gray-600 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium">Reports</a>
+                    <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Dashboard</a>
+                    <a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*') || request()->routeIs('admin.books.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Books</a>
+                    <a href="{{ route('admin.borrowings.index') }}" class="{{ request()->routeIs('admin.borrowings.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Borrowings</a>
+                    <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Users</a>
+                    <a href="{{ route('admin.reports') }}" class="{{ request()->routeIs('admin.reports*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Reports</a>
+                @elseif (Auth::user()->isLibrarian())
+                    <a href="{{ route('librarian.dashboard') }}" class="{{ request()->routeIs('librarian.dashboard') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Dashboard</a>
+                    <a href="{{ route('librarian.borrowings') }}" class="{{ request()->routeIs('librarian.borrowings*') && !request()->routeIs('librarian.reports*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Manage Borrowings</a>
+                    <a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Book Catalog</a>
+                    <a href="{{ route('librarian.reports') }}" class="{{ request()->routeIs('librarian.reports*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Reports</a>
                 @else
-                    <a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium">Dashboard</a>
-                    <a href="{{ route('books.index') }}" class="text-gray-600 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium">Book Catalog</a>
-                    <a href="{{ route('user.borrowings') }}" class="text-gray-600 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium">My Borrowings</a>
+                    <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Dashboard</a>
+                    <a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Book Catalog</a>
+                    <a href="{{ route('user.borrowings') }}" class="{{ request()->routeIs('user.borrowings') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">My Borrowings</a>
                 @endif
             @else
-                <a href="{{ route('books.index') }}" class="text-gray-600 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium">Book Catalog</a>
+                <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Home</a>
+                <a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*') ? 'text-primary-600 bg-primary-50' : 'text-gray-600 hover:text-primary-600' }} block px-3 py-2 rounded-md text-base font-medium">Book Catalog</a>
             @endauth
-            <a href="#" class="text-gray-600 hover:text-primary-600 block px-3 py-2 rounded-md text-base font-medium">About</a>
         </div>
         <div class="pt-4 pb-3 border-t border-gray-200">
             @guest
@@ -111,7 +120,7 @@
             @else
                 <div class="px-4 flex items-center">
                     <div class="flex-shrink-0">
-                        <img class="h-10 w-10 rounded-full" src="https://ui-avatars.com/api/?name={{ Auth::user()->name }}&background=3073ff&color=fff" alt="{{ Auth::user()->name }}">
+                        <img class="h-10 w-10 rounded-full object-cover" src="{{ Auth::user()->profile_picture ? asset('storage/' . Auth::user()->profile_picture) : 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name) . '&background=3073ff&color=fff' }}" alt="{{ Auth::user()->name }}">
                     </div>
                     <div class="ml-3">
                         <div class="text-base font-medium text-gray-800">{{ Auth::user()->name }}</div>

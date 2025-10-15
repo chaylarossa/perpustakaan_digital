@@ -6,7 +6,11 @@
     <div class="flex flex-col">
         <h1 class="text-2xl font-semibold text-gray-900">Library Reports Dashboard</h1>
         <div class="flex items-center mt-1 text-sm text-gray-500">
-            <a href="{{ route('admin.dashboard') }}" class="hover:text-primary-600">Admin Dashboard</a>
+            @if(Auth::user()->isAdmin())
+                <a href="{{ route('admin.dashboard') }}" class="hover:text-primary-600">Admin Dashboard</a>
+            @else
+                <a href="{{ route('librarian.dashboard') }}" class="hover:text-primary-600">Librarian Dashboard</a>
+            @endif
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
@@ -16,67 +20,76 @@
 @endsection
 
 @section('content')
-    <!-- Overview Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-5">
-        <!-- Total Books -->
-        <div class="bg-white rounded-lg shadow p-5 border-t-4 border-primary-600">
-            <div class="flex items-center">
-                <div class="p-3 rounded-full bg-primary-100 text-primary-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+    <!-- Report Navigation Buttons -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <!-- Books Report Button -->
+        <a href="{{ Auth::user()->isAdmin() ? route('admin.reports.books') : route('librarian.reports.books') }}" class="block bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden border-t-4 border-primary-600">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-primary-100 text-primary-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Books Report</h3>
+                        <p class="text-sm text-gray-500 mt-1">View detailed book statistics</p>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-primary-600 text-sm font-medium">
+                    <span>View Report</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
                 </div>
-                <div class="ml-4">
-                    <p class="text-gray-500 text-sm">Total Books</p>
-                    <p class="text-2xl font-semibold text-gray-800">{{ $statistics['total_books'] }}</p>
-                </div>
             </div>
-        </div>
+        </a>
 
-        <!-- Total Members -->
-        <div class="bg-white rounded-lg shadow p-5 border-t-4 border-green-600">
-            <div class="flex items-center">
-                <div class="p-3 rounded-full bg-green-100 text-green-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+        <!-- Users Report Button -->
+        <a href="{{ Auth::user()->isAdmin() ? route('admin.reports.users') : route('librarian.reports.users') }}" class="block bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden border-t-4 border-green-600">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100 text-green-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Users Report</h3>
+                        <p class="text-sm text-gray-500 mt-1">View member activity reports</p>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-green-600 text-sm font-medium">
+                    <span>View Report</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
                 </div>
-                <div class="ml-4">
-                    <p class="text-gray-500 text-sm">Total Members</p>
-                    <p class="text-2xl font-semibold text-gray-800">{{ $statistics['total_users'] }}</p>
-                </div>
             </div>
-        </div>
+        </a>
 
-        <!-- Total Borrowings -->
-        <div class="bg-white rounded-lg shadow p-5 border-t-4 border-amber-600">
-            <div class="flex items-center">
-                <div class="p-3 rounded-full bg-amber-100 text-amber-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+        <!-- Borrowings Report Button -->
+        <a href="{{ Auth::user()->isAdmin() ? route('admin.reports.borrowings') : route('librarian.reports.borrowings') }}" class="block bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden border-t-4 border-amber-600">
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-amber-100 text-amber-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Borrowings Report</h3>
+                        <p class="text-sm text-gray-500 mt-1">View borrowing history & stats</p>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-amber-600 text-sm font-medium">
+                    <span>View Report</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
                 </div>
-                <div class="ml-4">
-                    <p class="text-gray-500 text-sm">Total Borrowings</p>
-                    <p class="text-2xl font-semibold text-gray-800">{{ $statistics['total_borrowings'] }}</p>
-                </div>
             </div>
-        </div>
-
-        <!-- Current Borrowings -->
-        <div class="bg-white rounded-lg shadow p-5 border-t-4 border-indigo-600">
-            <div class="flex items-center">
-                <div class="p-3 rounded-full bg-indigo-100 text-indigo-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                </div>
-                <div class="ml-4">
-                    <p class="text-gray-500 text-sm">Current Borrowings</p>
-                    <p class="text-2xl font-semibold text-gray-800">{{ $statistics['active_borrowings'] }}</p>
-                </div>
-            </div>
-        </div>
+        </a>
     </div>
 
     <!-- Main Reports Area -->
@@ -87,7 +100,11 @@
             <div class="bg-white rounded-lg shadow">
                 <div class="px-6 py-4 border-b border-gray-200 font-medium flex items-center justify-between">
                     <h3>Most Borrowed Books</h3>
-                    <a href="{{ route('admin.reports.books') }}" class="text-primary-600 text-sm hover:underline">View All</a>
+                    @if(Auth::user()->isAdmin())
+                        <a href="{{ route('admin.reports.books') }}" class="text-primary-600 text-sm hover:underline">View All</a>
+                    @else
+                        <a href="{{ route('librarian.reports.books') }}" class="text-primary-600 text-sm hover:underline">View All</a>
+                    @endif
                 </div>
                 <div class="overflow-hidden">
                     <table class="min-w-full divide-y divide-gray-200">
@@ -119,11 +136,80 @@
                 </div>
             </div>
 
+            <!-- Monthly Borrowing History (January - December) -->
+            <div class="bg-white rounded-lg shadow">
+                <div class="px-6 py-4 border-b border-gray-200 font-medium">
+                    <h3>Borrowing History {{ now()->year }}</h3>
+                    <p class="text-sm text-gray-500 font-normal mt-1">Monthly borrowing statistics from January to December</p>
+                </div>
+                <div class="p-6">
+                    <!-- Debug Info -->
+                    @if(!isset($monthlyBorrowings))
+                        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                            Variable $monthlyBorrowings not set!
+                        </div>
+                    @elseif(count($monthlyBorrowings) == 0)
+                        <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-4">
+                            $monthlyBorrowings is empty!
+                        </div>
+                    @endif
+
+                    @if(isset($monthlyBorrowings) && count($monthlyBorrowings) > 0)
+                        <!-- Bar Chart Visualization -->
+                        <div class="space-y-3">
+                            @php
+                                $maxCount = collect($monthlyBorrowings)->max('count') ?: 1;
+                            @endphp
+                            @foreach($monthlyBorrowings as $data)
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-sm font-medium text-gray-700 w-24">{{ $data['month'] }}</span>
+                                        <span class="text-sm font-semibold text-primary-600">{{ $data['count'] }} borrowings</span>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-4">
+                                        <div class="bg-gradient-to-r from-primary-500 to-primary-600 h-4 rounded-full transition-all duration-500 flex items-center justify-end pr-2" 
+                                             style="width: {{ $maxCount > 0 ? ($data['count'] / $maxCount * 100) : 0 }}%">
+                                            @if($data['count'] > 0)
+                                                <span class="text-xs text-white font-medium">{{ $data['count'] }}</span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <!-- Summary Statistics -->
+                        <div class="mt-6 grid grid-cols-3 gap-4 pt-4 border-t border-gray-200">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-gray-900">{{ collect($monthlyBorrowings)->sum('count') }}</div>
+                                <div class="text-xs text-gray-500 mt-1">Total This Year</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-green-600">{{ collect($monthlyBorrowings)->max('count') }}</div>
+                                <div class="text-xs text-gray-500 mt-1">Peak Month</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-blue-600">{{ number_format(collect($monthlyBorrowings)->avg('count'), 1) }}</div>
+                                <div class="text-xs text-gray-500 mt-1">Monthly Average</div>
+                            </div>
+                        </div>
+                    @else
+                        <div class="text-center py-8 text-gray-500">
+                            <p>No borrowing data available for {{ now()->year }}</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
             <!-- Recent Borrowings -->
             <div class="bg-white rounded-lg shadow">
                 <div class="px-6 py-4 border-b border-gray-200 font-medium flex items-center justify-between">
                     <h3>Recent Borrowings</h3>
-                    <a href="{{ route('admin.reports.borrowings') }}" class="text-primary-600 text-sm hover:underline">View All</a>
+                    @if(Auth::user()->isAdmin())
+                        <a href="{{ route('admin.reports.borrowings') }}" class="text-primary-600 text-sm hover:underline">View All</a>
+                    @else
+                        <a href="{{ route('librarian.reports.borrowings') }}" class="text-primary-600 text-sm hover:underline">View All</a>
+                    @endif
                 </div>
                 <div class="overflow-hidden">
                     <table class="min-w-full divide-y divide-gray-200">
@@ -172,7 +258,11 @@
             <div class="bg-white rounded-lg shadow">
                 <div class="px-6 py-4 border-b border-gray-200 font-medium flex items-center justify-between">
                     <h3>Most Active Members</h3>
-                    <a href="{{ route('admin.reports.users') }}" class="text-primary-600 text-sm hover:underline">View All</a>
+                    @if(Auth::user()->isAdmin())
+                        <a href="{{ route('admin.reports.users') }}" class="text-primary-600 text-sm hover:underline">View All</a>
+                    @else
+                        <a href="{{ route('librarian.reports.users') }}" class="text-primary-600 text-sm hover:underline">View All</a>
+                    @endif
                 </div>
                 <div class="p-4">
                     @forelse($mostActiveUsers as $user)
@@ -216,61 +306,6 @@
                         <div class="py-4 text-center text-sm text-gray-500">No books categorized yet.</div>
                     @endforelse
                 </div>
-            </div>
-
-            <!-- Quick Stats -->
-            <div class="bg-white rounded-lg shadow">
-                <div class="px-6 py-4 border-b border-gray-200 font-medium">
-                    <h3>Quick Stats</h3>
-                </div>
-                <div class="p-4">
-                    <div class="flex items-start justify-between py-2 border-b border-gray-200">
-                        <div class="text-sm text-gray-500">Books out of stock</div>
-                        <div class="text-sm font-medium text-red-600">{{ $outOfStockBooks }}</div>
-                    </div>
-                    <div class="flex items-start justify-between py-2 border-b border-gray-200">
-                        <div class="text-sm text-gray-500">Average borrowings per book</div>
-                        <div class="text-sm font-medium text-gray-800">
-                            @if($statistics['total_books'] > 0)
-                                {{ round($statistics['total_borrowings'] / $statistics['total_books'], 2) }}
-                            @else
-                                0
-                            @endif
-                        </div>
-                    </div>
-                    <div class="flex items-start justify-between py-2 border-b border-gray-200">
-                        <div class="text-sm text-gray-500">Average borrowings per user</div>
-                        <div class="text-sm font-medium text-gray-800">
-                            @if($statistics['total_users'] > 0)
-                                {{ round($statistics['total_borrowings'] / $statistics['total_users'], 2) }}
-                            @else
-                                0
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex space-x-3">
-                <a href="{{ route('admin.reports.books') }}" class="w-1/3 bg-white rounded-lg shadow p-4 text-center hover:bg-gray-50 transition duration-150">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
-                    <span class="block text-sm text-gray-500 mt-1">Books Report</span>
-                </a>
-                <a href="{{ route('admin.reports.users') }}" class="w-1/3 bg-white rounded-lg shadow p-4 text-center hover:bg-gray-50 transition duration-150">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                    </svg>
-                    <span class="block text-sm text-gray-500 mt-1">Users Report</span>
-                </a>
-                <a href="{{ route('admin.reports.borrowings') }}" class="w-1/3 bg-white rounded-lg shadow p-4 text-center hover:bg-gray-50 transition duration-150">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                    </svg>
-                    <span class="block text-sm text-gray-500 mt-1">Borrowings Report</span>
-                </a>
             </div>
         </div>
     </div>

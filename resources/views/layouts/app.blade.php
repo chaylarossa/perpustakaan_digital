@@ -49,8 +49,12 @@
             </div>
         </main>
         
-        <!-- Footer -->
-        @include('partials.footer')
+        <!-- Footer Section (full width) -->
+        @hasSection('footer')
+            @yield('footer')
+        @endif
     </div>
+    
+    @stack('scripts')
 </body>
 </html>

@@ -17,7 +17,7 @@
 
 @section('content')
     <div class="bg-white rounded-lg shadow overflow-hidden">
-        <form action="{{ route('books.store') }}" method="POST" enctype="multipart/form-data" class="p-6 md:p-8">
+        <form action="{{ route('admin.books.store') }}" method="POST" enctype="multipart/form-data" class="p-6 md:p-8">
             @csrf
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -48,6 +48,16 @@ class BookController extends Controller
         $query->orderBy($orderBy, $direction);
 
         $books = $query->paginate(12)->withQueryString();
+        
+        // Calculate available copies for each book
+        foreach ($books as $book) {
+            $borrowedCount = \App\Models\Borrowing::where('book_id', $book->id)
+                ->whereIn('status', ['pending', 'approved', 'borrowed', 'overdue'])
+                ->whereNull('return_date')
+                ->count();
+            $book->availableCopies = $book->stock - $borrowedCount;
+        }
+        
         $categories = \App\Models\Category::all();
         
         // Get unique publication years and languages for filters
@@ -55,39 +65,6 @@ class BookController extends Controller
         $languages = \App\Models\Book::distinct()->orderBy('language')->pluck('language');
 
         return view('books.index', compact('books', 'categories', 'years', 'languages'));
-    }
-
-    /**
-     * Display a listing of books for admin.
-     */
-    public function adminIndex(Request $request)
-    {
-        $query = \App\Models\Book::query()->with('category');
-
-        // Apply filtering if provided
-        if ($request->has('category') && $request->category) {
-            $query->where('category_id', $request->category);
-        }
-
-        if ($request->has('search') && $request->search) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('author', 'like', "%{$search}%")
-                  ->orWhere('isbn', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
-            });
-        }
-
-        // Order by
-        $orderBy = $request->order_by ?? 'created_at';
-        $direction = $request->direction ?? 'desc';
-        $query->orderBy($orderBy, $direction);
-
-        $books = $query->paginate(20)->withQueryString();
-        $categories = \App\Models\Category::all();
-
-        return view('admin.books.index', compact('books', 'categories'));
     }
 
     /**
@@ -150,6 +127,13 @@ class BookController extends Controller
                 ->exists();
         }
         
+        // Calculate available copies (total stock - currently borrowed)
+        $borrowedCount = \App\Models\Borrowing::where('book_id', $book->id)
+            ->whereIn('status', ['pending', 'approved', 'borrowed', 'overdue'])
+            ->whereNull('return_date')
+            ->count();
+        $availableCopies = $book->stock - $borrowedCount;
+        
         // Get similar books based on category
         $similarBooks = \App\Models\Book::where('category_id', $book->category_id)
             ->where('id', '!=', $book->id)
@@ -163,7 +147,7 @@ class BookController extends Controller
             ->take(4)
             ->get();
             
-        return view('books.show', compact('book', 'isBeingBorrowed', 'similarBooks', 'booksByAuthor'));
+        return view('books.show', compact('book', 'isBeingBorrowed', 'similarBooks', 'booksByAuthor', 'availableCopies'));
     }
 
     /**

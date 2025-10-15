@@ -178,7 +178,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-gradient-to-r from-primary-500 to-primary-600 shadow rounded-lg p-6 text-white">
             <h3 class="text-lg font-semibold mb-2">Browse Book Catalog</h3>
-            <p class="text-primary-100 mb-4">Discover thousands of books in our collection</p>
+            <p class="text-white opacity-90 mb-4">Discover thousands of books in our collection</p>
             <a href="{{ route('books.index') }}" class="inline-flex items-center px-4 py-2 bg-white text-primary-600 rounded-md font-medium hover:bg-primary-50 transition">
                 Browse Now
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
@@ -189,7 +189,7 @@
 
         <div class="bg-gradient-to-r from-green-500 to-green-600 shadow rounded-lg p-6 text-white">
             <h3 class="text-lg font-semibold mb-2">My Borrowing History</h3>
-            <p class="text-green-100 mb-4">View your complete borrowing history</p>
+            <p class="text-white opacity-90 mb-4">View your complete borrowing history</p>
             <a href="{{ route('user.borrowings') }}" class="inline-flex items-center px-4 py-2 bg-white text-green-600 rounded-md font-medium hover:bg-green-50 transition">
                 View History
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">

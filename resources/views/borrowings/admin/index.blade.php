@@ -73,7 +73,6 @@
                             <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
                             <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Return Date</th>
                             <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
@@ -148,30 +147,6 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                    @if($borrowing->status === 'pending')
-                                        <div class="flex justify-end space-x-2">
-                                            <form action="{{ route('admin.borrowings.approve', $borrowing->id) }}" method="POST" class="inline">
-                                                @csrf
-                                                <button type="submit" class="text-green-600 hover:text-green-900 font-medium">
-                                                    Approve
-                                                </button>
-                                            </form>
-                                            <button onclick="showRejectModal({{ $borrowing->id }})" class="text-red-600 hover:text-red-900 font-medium">
-                                                Reject
-                                            </button>
-                                        </div>
-                                    @elseif(!$borrowing->return_date && $borrowing->status === 'approved')
-                                        <form action="{{ route('borrowings.return', $borrowing->id) }}" method="POST" class="inline">
-                                            @csrf
-                                            <button type="submit" class="text-primary-600 hover:text-primary-900">
-                                                Process Return
-                                            </button>
-                                        </form>
-                                    @else
-                                        <span class="text-gray-400">- No Actions -</span>
-                                    @endif
-                                </td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -184,50 +159,4 @@
             </div>
         </div>
     @endif
-
-    <!-- Rejection Modal -->
-    <div id="rejectModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-            <div class="mt-3">
-                <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Reject Borrowing Request</h3>
-                <form id="rejectForm" method="POST">
-                    @csrf
-                    <div class="mb-4">
-                        <label for="reason" class="form-label">Reason for Rejection</label>
-                        <textarea name="reason" id="reason" rows="3" class="form-input mt-1 block w-full" placeholder="Please provide a reason..." required></textarea>
-                    </div>
-                    <div class="flex justify-end space-x-3">
-                        <button type="button" onclick="closeRejectModal()" class="btn btn-secondary">
-                            Cancel
-                        </button>
-                        <button type="submit" class="btn btn-danger">
-                            Reject Request
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        function showRejectModal(borrowingId) {
-            const modal = document.getElementById('rejectModal');
-            const form = document.getElementById('rejectForm');
-            form.action = `/admin/borrowings/${borrowingId}/reject`;
-            modal.classList.remove('hidden');
-        }
-
-        function closeRejectModal() {
-            const modal = document.getElementById('rejectModal');
-            modal.classList.add('hidden');
-            document.getElementById('reason').value = '';
-        }
-
-        // Close modal when clicking outside
-        document.getElementById('rejectModal')?.addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeRejectModal();
-            }
-        });
-    </script>
 @endsection

@@ -19,7 +19,29 @@ class DatabaseSeeder extends Seeder
             'name' => 'Admin User',
             'email' => 'admin@library.com',
             'password' => Hash::make('password'),
-            'is_admin' => true
+            'role' => 'admin',
+            'phone_number' => '081234567890',
+            'address' => 'Jakarta, Indonesia'
+        ]);
+        
+        // Create librarian/staff user
+        User::create([
+            'name' => 'Pustakawan Library',
+            'email' => 'pustakawan@library.com',
+            'password' => Hash::make('password'),
+            'role' => 'librarian',
+            'phone_number' => '081234567891',
+            'address' => 'Jakarta, Indonesia'
+        ]);
+        
+        // Create another librarian
+        User::create([
+            'name' => 'Petugas Perpustakaan',
+            'email' => 'petugas@library.com',
+            'password' => Hash::make('password'),
+            'role' => 'librarian',
+            'phone_number' => '081234567892',
+            'address' => 'Bandung, Indonesia'
         ]);
         
         // Create member user
@@ -27,7 +49,9 @@ class DatabaseSeeder extends Seeder
             'name' => 'Member User',
             'email' => 'member@library.com',
             'password' => Hash::make('password'),
-            'is_admin' => false
+            'role' => 'member',
+            'phone_number' => '081234567893',
+            'address' => 'Surabaya, Indonesia'
         ]);
         
         // Run the category seeder

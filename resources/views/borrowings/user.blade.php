@@ -7,6 +7,33 @@
 @endsection
 
 @section('content')
+    <!-- Member ID Card -->
+    @if(auth()->user()->role === 'member' && auth()->user()->member_id)
+    <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg mb-6 p-6 text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-sm font-medium opacity-90">Your Member ID</h3>
+                <p class="text-3xl font-bold font-mono mt-1">{{ auth()->user()->member_id }}</p>
+                <p class="text-sm opacity-90 mt-2">Show this ID to the librarian when borrowing books</p>
+            </div>
+            <div class="text-right">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+                </svg>
+            </div>
+        </div>
+    </div>
+    @elseif(auth()->user()->role === 'member' && !auth()->user()->member_id)
+    <div class="bg-yellow-50 border border-yellow-200 rounded-lg shadow mb-6 p-4">
+        <div class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p class="text-sm text-yellow-800">Your Member ID will be generated when you borrow your first book.</p>
+        </div>
+    </div>
+    @endif
+
     <div class="space-y-6">
         <!-- Current Borrowings -->
         <div>
@@ -89,6 +116,13 @@
                                                     {{ ucfirst($borrowing->status) }}
                                                 </span>
                                             @endif
+                                            
+                                            @if($borrowing->librarian_notes)
+                                                <div class="mt-2 text-xs text-gray-600 bg-blue-50 border border-blue-200 rounded p-2">
+                                                    <strong class="text-blue-800">Librarian Note:</strong>
+                                                    <p class="mt-1">{{ $borrowing->librarian_notes }}</p>
+                                                </div>
+                                            @endif
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             @if($borrowing->status === 'pending')
@@ -168,16 +202,30 @@
                                             {{ $borrowing->due_date->format('M d, Y') }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {{ $borrowing->return_date->format('M d, Y') }}
+                                            {{ $borrowing->return_date ? $borrowing->return_date->format('M d, Y') : '-' }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            @if ($borrowing->return_date->lessThanOrEqualTo($borrowing->due_date))
+                                            @if($borrowing->status === 'rejected')
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                                    Rejected
+                                                </span>
+                                                @if($borrowing->librarian_notes)
+                                                    <div class="mt-2 text-xs text-gray-600 bg-red-50 border border-red-200 rounded p-2 max-w-xs">
+                                                        <strong class="text-red-800">Librarian Note:</strong>
+                                                        <p class="mt-1">{{ $borrowing->librarian_notes }}</p>
+                                                    </div>
+                                                @endif
+                                            @elseif ($borrowing->return_date && $borrowing->return_date->lessThanOrEqualTo($borrowing->due_date))
                                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
                                                     On Time
                                                 </span>
-                                            @else
+                                            @elseif($borrowing->return_date)
                                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
                                                     Overdue
+                                                </span>
+                                            @else
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                                                    {{ ucfirst($borrowing->status) }}
                                                 </span>
                                             @endif
                                         </td>

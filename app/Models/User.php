@@ -22,6 +22,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'member_id',
         'phone_number',
         'address',
         'profile_picture',
@@ -72,5 +73,32 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    /**
+     * Check if user is librarian.
+     */
+    public function isLibrarian(): bool
+    {
+        return $this->role === 'librarian';
+    }
+
+    /**
+     * Check if user is member.
+     */
+    public function isMember(): bool
+    {
+        return $this->role === 'member';
+    }
+
+    /**
+     * Generate member ID if not exists
+     */
+    public function generateMemberId(): void
+    {
+        if (!$this->member_id && $this->role === 'member') {
+            $this->member_id = 'MEM' . str_pad($this->id, 6, '0', STR_PAD_LEFT);
+            $this->save();
+        }
     }
 }

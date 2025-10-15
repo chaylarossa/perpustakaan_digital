@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class BorrowingController extends Controller
 {
@@ -45,6 +46,13 @@ class BorrowingController extends Controller
      */
     public function userBorrowings()
     {
+        // Auto-generate member_id if user is member but doesn't have one
+        $user = auth()->user();
+        if ($user->isMember() && !$user->member_id) {
+            $user->generateMemberId();
+            $user->refresh(); // Refresh to get updated member_id
+        }
+
         $activeBorrowings = \App\Models\Borrowing::with('book')
             ->where('user_id', auth()->id())
             ->whereIn('status', ['pending', 'approved'])
@@ -65,20 +73,41 @@ class BorrowingController extends Controller
     }
 
     /**
-     * Borrow a book
+     * Show borrowing request form
      */
-    public function borrow(string $bookId)
+    public function create(string $bookId)
     {
-        // Check if user is admin - admins cannot borrow books
-        if (auth()->user()->isAdmin()) {
-            return back()->with('error', 'Administrators cannot borrow books. This feature is for library members only.');
+        // Check if user is admin or librarian - only members can borrow books
+        if (auth()->user()->isAdmin() || auth()->user()->isLibrarian()) {
+            return back()->with('error', 'Only library members can borrow books. This feature is not available for administrators and librarians.');
+        }
+        
+        // Check if user has unreturned books (check any active borrowing without return date)
+        $hasUnreturnedBooks = \App\Models\Borrowing::where('user_id', auth()->id())
+            ->whereIn('status', ['pending', 'approved', 'borrowed', 'overdue'])
+            ->whereNull('return_date')
+            ->exists();
+            
+        if ($hasUnreturnedBooks) {
+            return back()->with('error', 'You cannot borrow new books until you return all your current borrowed books.');
         }
         
         $book = \App\Models\Book::findOrFail($bookId);
         
-        // Check if book is available
+        // Check if book stock is sufficient
         if ($book->stock <= 0) {
             return back()->with('error', 'Book is not available for borrowing.');
+        }
+        
+        // Check how many copies are currently borrowed (not returned yet)
+        $borrowedCount = \App\Models\Borrowing::where('book_id', $book->id)
+            ->whereIn('status', ['pending', 'approved', 'borrowed', 'overdue'])
+            ->whereNull('return_date')
+            ->count();
+        
+        // If all copies are borrowed, book is not available
+        if ($borrowedCount >= $book->stock) {
+            return back()->with('error', 'All copies of this book are currently borrowed. Please try again later.');
         }
         
         // Check if user already has this book (pending or active)
@@ -91,18 +120,92 @@ class BorrowingController extends Controller
             return back()->with('error', 'You already have an active or pending request for this book.');
         }
         
+        return view('borrowings.create', compact('book'));
+    }
+
+    /**
+     * Submit borrowing request
+     */
+    public function borrow(Request $request, string $bookId)
+    {
+        // Validate request
+        $request->validate([
+            'notes' => 'nullable|string|max:500',
+            'agree_terms' => 'required|accepted'
+        ], [
+            'agree_terms.required' => 'Anda harus menyetujui syarat dan ketentuan.',
+            'agree_terms.accepted' => 'Anda harus menyetujui syarat dan ketentuan.'
+        ]);
+
+        // Check if user is admin or librarian - only members can borrow books
+        if (auth()->user()->isAdmin() || auth()->user()->isLibrarian()) {
+            return back()->with('error', 'Only library members can borrow books. This feature is not available for administrators and librarians.');
+        }
+        
+        // Check if user has unreturned books (check any active borrowing without return date)
+        $hasUnreturnedBooks = \App\Models\Borrowing::where('user_id', auth()->id())
+            ->whereIn('status', ['pending', 'approved', 'borrowed', 'overdue'])
+            ->whereNull('return_date')
+            ->exists();
+            
+        if ($hasUnreturnedBooks) {
+            return back()->with('error', 'You cannot borrow new books until you return all your current borrowed books.');
+        }
+        
+        $book = \App\Models\Book::findOrFail($bookId);
+        
+        // Check if book stock is sufficient
+        if ($book->stock <= 0) {
+            return back()->with('error', 'Book is not available for borrowing.');
+        }
+        
+        // Check how many copies are currently borrowed (not returned yet)
+        $borrowedCount = \App\Models\Borrowing::where('book_id', $book->id)
+            ->whereIn('status', ['pending', 'approved', 'borrowed', 'overdue'])
+            ->whereNull('return_date')
+            ->count();
+        
+        // If all copies are borrowed, book is not available
+        if ($borrowedCount >= $book->stock) {
+            return back()->with('error', 'All copies of this book are currently borrowed. Please try again later.');
+        }
+        
+        // Check if user already has this book (pending or active)
+        $alreadyBorrowed = \App\Models\Borrowing::where('user_id', auth()->id())
+            ->where('book_id', $book->id)
+            ->whereIn('status', ['pending', 'approved', 'borrowed'])
+            ->exists();
+            
+        if ($alreadyBorrowed) {
+            return back()->with('error', 'You already have an active or pending request for this book.');
+        }
+        
+        // Automatically upgrade user to member role when first borrowing
+        $user = auth()->user();
+        if (!$user->isMember() && !$user->isAdmin() && !$user->isLibrarian()) {
+            $user->role = 'member';
+            
+            // Generate unique member ID if not exists
+            if (!$user->member_id) {
+                $user->member_id = 'MEM' . str_pad($user->id, 6, '0', STR_PAD_LEFT);
+            }
+            
+            $user->save();
+        }
+        
         // Create borrowing request with pending status
         $borrowing = new \App\Models\Borrowing([
             'user_id' => auth()->id(),
             'book_id' => $book->id,
             'borrow_date' => now(),
             'due_date' => now()->addDays(14), // 14 days borrowing period
-            'status' => 'pending'
+            'status' => 'pending',
+            'user_notes' => $request->notes
         ]);
         
         $borrowing->save();
         
-        return redirect()->route('user.borrowings')->with('success', 'Borrowing request submitted successfully. Please wait for admin approval.');
+        return redirect()->route('user.borrowings')->with('success', 'Borrowing request submitted successfully. Please wait for librarian approval. Your Member ID: ' . $user->member_id);
     }
 
     /**
@@ -144,9 +247,10 @@ class BorrowingController extends Controller
     {
         $borrowing = \App\Models\Borrowing::findOrFail($id);
         
-        // Check if book belongs to user
-        if ($borrowing->user_id !== auth()->id() && !auth()->user()->is_admin) {
-            return back()->with('error', 'You are not authorized to return this book.');
+        // Only the user who borrowed the book can return it
+        // Admin and librarian cannot return books on behalf of users
+        if ($borrowing->user_id !== auth()->id()) {
+            return back()->with('error', 'Only the member who borrowed this book can return it. Admin and librarian cannot return books on behalf of users.');
         }
         
         // Check if book is not already returned

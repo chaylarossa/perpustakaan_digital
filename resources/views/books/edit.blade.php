@@ -10,7 +10,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
-            <a href="{{ route('books.show', $book->id) }}" class="hover:text-primary-600">{{ $book->title }}</a>
+            <span>{{ $book->title }}</span>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
@@ -21,7 +21,7 @@
 
 @section('content')
     <div class="bg-white rounded-lg shadow overflow-hidden">
-        <form action="{{ route('books.update', $book->id) }}" method="POST" enctype="multipart/form-data" class="p-6 md:p-8">
+        <form action="{{ route('admin.books.update', $book->id) }}" method="POST" enctype="multipart/form-data" class="p-6 md:p-8">
             @csrf
             @method('PUT')
             
@@ -162,7 +162,7 @@
             
             <!-- Form Buttons -->
             <div class="mt-8 pt-5 border-t border-gray-200 flex items-center justify-end space-x-3">
-                <a href="{{ route('books.show', $book->id) }}" class="btn btn-secondary">
+                <a href="{{ route('books.index') }}" class="btn btn-secondary">
                     Cancel
                 </a>
                 <button type="submit" class="btn btn-primary">

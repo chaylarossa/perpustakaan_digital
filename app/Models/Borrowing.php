@@ -18,6 +18,8 @@ class Borrowing extends Model
         'return_date',
         'status',
         'notes',
+        'user_notes',
+        'librarian_notes',
         'fine',
         'approved_by',
         'approved_at',

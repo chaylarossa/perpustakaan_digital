@@ -34,24 +34,62 @@
                 
                 <!-- Borrowing Actions -->
                 @auth
-                    @if(auth()->user()->isAdmin())
+                    @if(auth()->user()->isAdmin() || auth()->user()->isLibrarian())
                         <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
                             <p class="text-sm text-blue-800 flex items-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
                                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
                                 </svg>
-                                Administrators cannot borrow books. This feature is for library members only.
+                                Only library members can borrow books. This feature is not available for administrators and librarians.
                             </p>
-                            <a href="{{ route('admin.books.edit', $book->id) }}" class="btn btn-primary w-full mt-3 flex items-center justify-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-                                    <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
-                                </svg>
-                                Edit Book Details
-                            </a>
+                            @if(auth()->user()->isAdmin())
+                                <a href="{{ route('admin.books.edit', $book->id) }}" class="btn btn-primary w-full mt-3 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                                    </svg>
+                                    Edit Book Details
+                                </a>
+                            @endif
                         </div>
                     @else
                         <div class="mt-6">
-                            @if($isBeingBorrowed)
+                            @php
+                                $hasUnreturnedBooks = auth()->user()->borrowings()
+                                    ->whereIn('status', ['borrowed', 'overdue'])
+                                    ->whereNull('return_date')
+                                    ->exists();
+                            @endphp
+                            
+                            @if($hasUnreturnedBooks)
+                                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+                                    <div class="flex">
+                                        <div class="flex-shrink-0">
+                                            <svg class="h-5 w-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                            </svg>
+                                        </div>
+                                        <div class="ml-3">
+                                            <h3 class="text-sm font-medium text-yellow-800">
+                                                Cannot Borrow Books
+                                            </h3>
+                                            <div class="mt-2 text-sm text-yellow-700">
+                                                <p>You have unreturned books. Please return all your borrowed books before requesting new ones.</p>
+                                            </div>
+                                            <div class="mt-4">
+                                                <a href="{{ route('user.borrowings') }}" class="text-sm font-medium text-yellow-800 hover:text-yellow-900 underline">
+                                                    View My Borrowings →
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button disabled class="w-full bg-gray-300 text-gray-500 px-4 py-2 rounded-md cursor-not-allowed flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M13.477 14.89A6 6 0 015.11 6.524l8.367 8.368zm1.414-1.414L6.524 5.11a6 6 0 018.367 8.367zM18 10a8 8 0 11-16 0 8 8 0 0116 0z" clip-rule="evenodd" />
+                                    </svg>
+                                    Return Your Books First
+                                </button>
+                            @elseif($isBeingBorrowed)
                                 <form action="{{ route('borrowings.return', $book->borrowings()->where('user_id', auth()->id())->whereNull('return_date')->first()->id) }}" method="POST" class="mt-2">
                                     @csrf
                                     <button type="submit" class="btn btn-secondary w-full flex items-center justify-center">
@@ -62,15 +100,12 @@
                                     </button>
                                 </form>
                             @elseif($book->stock > 0)
-                                <form action="{{ route('books.borrow', $book->id) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="btn btn-primary w-full flex items-center justify-center">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-                                            <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6z" />
-                                        </svg>
-                                        Request to Borrow
-                                    </button>
-                                </form>
+                                <a href="{{ route('books.borrow', $book->id) }}" class="btn btn-primary w-full flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                        <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6z" />
+                                    </svg>
+                                    Request to Borrow
+                                </a>
                             @else
                                 <button disabled class="w-full bg-gray-300 text-gray-500 px-4 py-2 rounded-md cursor-not-allowed flex items-center justify-center">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
@@ -101,15 +136,29 @@
                             <a href="{{ route('books.index', ['category' => $book->category->id]) }}">{{ $book->category->name }}</a>
                         </span>
                         
-                        @if($book->stock > 0)
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                                Available ({{ $book->stock }})
-                            </span>
-                        @else
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
-                                Out of stock
-                            </span>
-                        @endif
+                        @auth
+                            @if(auth()->user()->isAdmin() || auth()->user()->isLibrarian())
+                                @if($availableCopies > 0)
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                                        Available ({{ $availableCopies }} of {{ $book->stock }})
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                                        All copies borrowed
+                                    </span>
+                                @endif
+                            @else
+                                @if($availableCopies > 0)
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                                        Available
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                                        All copies borrowed
+                                    </span>
+                                @endif
+                            @endif
+                        @endauth
                     </div>
                 </div>
                 
@@ -164,13 +213,6 @@
                         <div class="mt-8 pt-6 border-t border-gray-200">
                             <h3 class="text-gray-900 font-medium mb-2">Admin Actions</h3>
                             <div class="flex space-x-4">
-                                <a href="{{ route('admin.books.edit', $book->id) }}" class="btn btn-secondary flex items-center">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
-                                        <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
-                                    </svg>
-                                    Edit Book
-                                </a>
-                                
                                 <form action="{{ route('admin.books.destroy', $book->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this book?');">
                                     @csrf
                                     @method('DELETE')

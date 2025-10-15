@@ -57,23 +57,6 @@
                     </button>
                 </div>
             </form>
-
-            <div class="mt-6">
-                <div class="relative">
-                    <div class="absolute inset-0 flex items-center">
-                        <div class="w-full border-t border-gray-300"></div>
-                    </div>
-                    <div class="relative flex justify-center text-sm font-medium leading-6">
-                        <span class="bg-white px-6 text-gray-900">Or continue with</span>
-                    </div>
-                </div>
-
-                <div class="mt-6 grid grid-cols-1 gap-4">
-                    <a href="#" class="flex w-full items-center justify-center gap-3 rounded-md bg-gray-800 px-3 py-2 text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-700 focus:ring-offset-2">
-                        <span class="text-sm font-medium">Google</span>
-                    </a>
-                </div>
-            </div>
         </div>
 
         <p class="mt-10 text-center text-sm text-gray-500">

@@ -6,11 +6,19 @@
     <div class="flex flex-col">
         <h1 class="text-2xl font-semibold text-gray-900">Books Report</h1>
         <div class="flex items-center mt-1 text-sm text-gray-500">
-            <a href="{{ route('admin.dashboard') }}" class="hover:text-primary-600">Admin Dashboard</a>
+            @if(Auth::user()->isAdmin())
+                <a href="{{ route('admin.dashboard') }}" class="hover:text-primary-600">Admin Dashboard</a>
+            @else
+                <a href="{{ route('librarian.dashboard') }}" class="hover:text-primary-600">Librarian Dashboard</a>
+            @endif
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
-            <a href="{{ route('admin.reports') }}" class="hover:text-primary-600">Reports</a>
+            @if(Auth::user()->isAdmin())
+                <a href="{{ route('admin.reports') }}" class="hover:text-primary-600">Reports</a>
+            @else
+                <a href="{{ route('librarian.reports') }}" class="hover:text-primary-600">Reports</a>
+            @endif
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mx-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
@@ -23,19 +31,20 @@
     <div class="bg-white rounded-lg shadow mb-6">
         <div class="p-6">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between">
-                <div class="flex-1">
+                <div class="flex-1 no-print">
                     <h3 class="text-lg font-medium leading-6 text-gray-900">Books Statistics</h3>
                     <p class="mt-1 max-w-2xl text-sm text-gray-500">
                         Detailed information about all the books in the library.
                     </p>
                 </div>
-                <div class="mt-4 md:mt-0 flex-shrink-0">
-                    <a href="{{ route('admin.books.create') }}" class="btn btn-primary flex items-center">
+                <div class="mt-4 md:mt-0 flex gap-3">
+                    <!-- Download Buttons -->
+                    <button onclick="downloadReport('pdf')" class="btn bg-red-600 hover:bg-red-700 text-white flex items-center">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                         </svg>
-                        Add New Book
-                    </a>
+                        Download PDF
+                    </button>
                 </div>
             </div>
         </div>
@@ -61,7 +70,7 @@
                         <tr>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center">
-                                    <div class="flex-shrink-0 h-10 w-10">
+                                    <div class="flex-shrink-0 h-10 w-10 no-print">
                                         @if($book->cover_image)
                                             <img class="h-10 w-10 rounded object-cover" src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}">
                                         @else
@@ -96,7 +105,7 @@
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $book->active_borrowings }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                 <div class="flex justify-end space-x-2">
-                                    <a href="{{ route('books.edit', $book->id) }}" class="text-primary-600 hover:text-primary-900">
+                                    <a href="{{ route('admin.books.edit', $book->id) }}" class="text-primary-600 hover:text-primary-900">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                             <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
                                         </svg>
@@ -116,3 +125,84 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+function downloadReport(format) {
+    @if(Auth::user()->isAdmin())
+        const prefix = 'admin';
+    @else
+        const prefix = 'librarian';
+    @endif
+    
+    if (format === 'excel' || format === 'csv') {
+        // CSV download (can be opened in Excel)
+        const url = '/' + prefix + '/reports/export/books';
+        console.log('Downloading from:', url);
+        window.location.href = url;
+    } else if (format === 'pdf') {
+        // Use browser print to PDF
+        window.print();
+    }
+}
+
+// Add print styles
+const style = document.createElement('style');
+style.textContent = `
+    @media print {
+        /* Hide navigation, non-essential elements, footer, and breadcrumb */
+        nav, .no-print, header, .btn, footer {
+            display: none !important;
+        }
+        
+        /* Hide boxes/containers */
+        .bg-white.rounded-lg.shadow {
+            background: none !important;
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        
+        /* Remove all spacing */
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        
+        /* Ensure table prints well without page breaks */
+        table {
+            page-break-inside: auto;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        
+        thead {
+            display: table-header-group;
+        }
+        
+        tr {
+            page-break-inside: avoid;
+            page-break-after: auto;
+        }
+        
+        /* Prevent unnecessary page breaks */
+        @page {
+            margin: 10mm;
+        }
+        
+        /* Add title for print */
+        body::before {
+            content: "Books Report - Library Management System";
+            display: block;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0;
+            padding: 10px 0 5px 0;
+            text-align: center;
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+@endpush

@@ -5,7 +5,12 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\HomeController;
 
 // Public routes
-Route::get('/', [App\Http\Controllers\WelcomeController::class, 'index'])->name('home');
+Route::get('/', function () {
+    if (auth()->check()) {
+        return redirect('/dashboard');
+    }
+    return app(App\Http\Controllers\WelcomeController::class)->index();
+})->name('home');
 
 // Debug route
 Route::get('/debug-welcome', function () {
@@ -21,6 +26,10 @@ Route::get('/home', function () {
 
 Auth::routes();
 
+// Google OAuth routes
+Route::get('/auth/google', [App\Http\Controllers\Auth\GoogleController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('/auth/google/callback', [App\Http\Controllers\Auth\GoogleController::class, 'handleGoogleCallback'])->name('auth.google.callback');
+
 // Protected routes
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard');
@@ -34,7 +43,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/books', [App\Http\Controllers\BookController::class, 'index'])->name('books.index');
     Route::get('/books/{book}', [App\Http\Controllers\BookController::class, 'show'])->name('books.show');
     Route::get('/borrowings', [App\Http\Controllers\BorrowingController::class, 'userBorrowings'])->name('user.borrowings');
-    Route::post('/books/{book}/borrow', [App\Http\Controllers\BorrowingController::class, 'borrow'])->name('books.borrow');
+    Route::get('/books/{book}/borrow', [App\Http\Controllers\BorrowingController::class, 'create'])->name('books.borrow');
+    Route::post('/books/{book}/borrow', [App\Http\Controllers\BorrowingController::class, 'borrow'])->name('books.borrow.submit');
     Route::post('/borrowings/{borrowing}/return', [App\Http\Controllers\BorrowingController::class, 'return'])->name('borrowings.return');
     
     // Profile routes
@@ -43,17 +53,22 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/profile/password', [App\Http\Controllers\ProfileController::class, 'updatePassword'])->name('profile.password');
 });
 
-// Admin routes
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dashboard', [App\Http\Controllers\LoanController::class, 'adminIndex'])->name('dashboard');
-    
-    // Books management
-    Route::get('/books', [App\Http\Controllers\BookController::class, 'adminIndex'])->name('books.index');
+// Books Management - accessible by both Admin and Librarian
+Route::middleware(['auth', 'librarian'])->prefix('admin')->name('admin.')->group(function () {
+    // Books management - use main books catalog
+    Route::get('/books', function() {
+        return redirect()->route('books.index');
+    })->name('books.index');
     Route::get('/books/create', [App\Http\Controllers\BookController::class, 'create'])->name('books.create');
     Route::post('/books', [App\Http\Controllers\BookController::class, 'store'])->name('books.store');
     Route::get('/books/{book}/edit', [App\Http\Controllers\BookController::class, 'edit'])->name('books.edit');
     Route::put('/books/{book}', [App\Http\Controllers\BookController::class, 'update'])->name('books.update');
     Route::delete('/books/{book}', [App\Http\Controllers\BookController::class, 'destroy'])->name('books.destroy');
+});
+
+// Admin routes
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [App\Http\Controllers\LoanController::class, 'adminIndex'])->name('dashboard');
     
     // Categories management
     Route::resource('categories', App\Http\Controllers\CategoryController::class);
@@ -61,12 +76,44 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Borrowings management
     Route::get('/borrowings', [App\Http\Controllers\BorrowingController::class, 'index'])->name('borrowings.index');
     Route::get('/borrowings/{borrowing}', [App\Http\Controllers\BorrowingController::class, 'show'])->name('borrowings.show');
-    Route::post('/borrowings/{borrowing}/approve', [App\Http\Controllers\BorrowingController::class, 'approve'])->name('borrowings.approve');
-    Route::post('/borrowings/{borrowing}/reject', [App\Http\Controllers\BorrowingController::class, 'reject'])->name('borrowings.reject');
     
     // Reports
     Route::get('/reports', [App\Http\Controllers\ReportController::class, 'index'])->name('reports');
     Route::get('/reports/books', [App\Http\Controllers\ReportController::class, 'books'])->name('reports.books');
     Route::get('/reports/users', [App\Http\Controllers\ReportController::class, 'users'])->name('reports.users');
     Route::get('/reports/borrowings', [App\Http\Controllers\ReportController::class, 'borrowings'])->name('reports.borrowings');
+    
+    // Export Reports
+    Route::get('/reports/export/books', [App\Http\Controllers\ReportController::class, 'exportBooks'])->name('reports.export.books');
+    Route::get('/reports/export/users', [App\Http\Controllers\ReportController::class, 'exportUsers'])->name('reports.export.users');
+    Route::get('/reports/export/borrowings', [App\Http\Controllers\ReportController::class, 'exportBorrowings'])->name('reports.export.borrowings');
+    
+    // User/Staff management
+    Route::resource('users', App\Http\Controllers\Admin\UserController::class);
+});
+
+// Librarian routes
+Route::middleware(['auth', 'librarian'])->prefix('librarian')->name('librarian.')->group(function () {
+    Route::get('/dashboard', [App\Http\Controllers\LibrarianController::class, 'dashboard'])->name('dashboard');
+    Route::get('/borrowings', [App\Http\Controllers\LibrarianController::class, 'borrowings'])->name('borrowings');
+    
+    // Member verification and borrowing management
+    Route::post('/member/search', [App\Http\Controllers\LibrarianController::class, 'searchMember'])->name('member.search');
+    Route::post('/borrowings/{borrowing}/approve', [App\Http\Controllers\LibrarianController::class, 'approveBorrowing'])->name('borrowings.approve');
+    Route::post('/borrowings/{borrowing}/reject', [App\Http\Controllers\LibrarianController::class, 'rejectBorrowing'])->name('borrowings.reject');
+    
+    Route::post('/borrowings/{borrowing}/process', [App\Http\Controllers\LibrarianController::class, 'processBorrowing'])->name('borrowings.process');
+    Route::post('/borrowings/{borrowing}/return', [App\Http\Controllers\LibrarianController::class, 'processReturn'])->name('borrowings.return');
+    Route::post('/borrowings/{borrowing}/extend', [App\Http\Controllers\LibrarianController::class, 'extendLoan'])->name('borrowings.extend');
+    
+    // Reports - Librarian can access same reports as admin
+    Route::get('/reports', [App\Http\Controllers\ReportController::class, 'index'])->name('reports');
+    Route::get('/reports/books', [App\Http\Controllers\ReportController::class, 'books'])->name('reports.books');
+    Route::get('/reports/users', [App\Http\Controllers\ReportController::class, 'users'])->name('reports.users');
+    Route::get('/reports/borrowings', [App\Http\Controllers\ReportController::class, 'borrowings'])->name('reports.borrowings');
+    
+    // Export Reports
+    Route::get('/reports/export/books', [App\Http\Controllers\ReportController::class, 'exportBooks'])->name('reports.export.books');
+    Route::get('/reports/export/users', [App\Http\Controllers\ReportController::class, 'exportUsers'])->name('reports.export.users');
+    Route::get('/reports/export/borrowings', [App\Http\Controllers\ReportController::class, 'exportBorrowings'])->name('reports.export.borrowings');
 });
