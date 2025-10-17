@@ -26,7 +26,7 @@
             </div>
             <div class="ml-3">
                 <p class="text-sm text-blue-700">
-                    <strong>Alur Peminjaman:</strong> Member request → Pustakawan cek history & approve → Member terima notifikasi → Member pilih metode pengambilan (ambil sendiri / diantar)
+                    <strong>Alur Peminjaman:</strong> Member request → Pustakawan cek history & approve → Member terima notifikasi → Member datang ke perpustakaan untuk mengambil buku
                 </p>
             </div>
         </div>

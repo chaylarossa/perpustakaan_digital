@@ -16,9 +16,34 @@
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
+    <!-- Page-specific styles -->
+    @stack('styles')
+    
+    <style>
+        /* Reuse subtle animated blob background from login, toned down for general pages */
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.06); }
+            66% { transform: translate(-20px, 20px) scale(0.96); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        .animate-blob { animation: blob 10s infinite; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+    </style>
 </head>
 <body class="font-sans antialiased bg-gray-50 text-gray-900">
-    <div class="min-h-screen flex flex-col">
+    <div class="min-h-screen flex flex-col relative overflow-hidden">
+        @unless(Route::currentRouteName() == 'login' || Route::currentRouteName() == 'register')
+            <!-- Global elegant background -->
+            <div class="fixed inset-0 -z-10 pointer-events-none">
+                <div class="absolute inset-0 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50"></div>
+                <div class="absolute -top-40 -right-40 w-80 h-80 bg-purple-300/40 rounded-full mix-blend-multiply filter blur-2xl opacity-60 animate-blob"></div>
+                <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-300/40 rounded-full mix-blend-multiply filter blur-2xl opacity-60 animate-blob animation-delay-2000"></div>
+                <div class="absolute top-1/3 left-1/4 w-72 h-72 bg-pink-300/30 rounded-full mix-blend-multiply filter blur-2xl opacity-60 animate-blob animation-delay-4000"></div>
+            </div>
+        @endunless
         @unless(Route::currentRouteName() == 'login' || Route::currentRouteName() == 'register')
             @include('partials.navigation')
         @endunless

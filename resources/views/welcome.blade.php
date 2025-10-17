@@ -4,16 +4,6 @@
 
 @push('styles')
 <style>
-    /* Override main container untuk welcome page */
-    main.flex-grow {
-        padding: 0 !important;
-    }
-    main.flex-grow > div {
-        max-width: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-    
     .bg-pattern {
         background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.2'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
     }
@@ -55,13 +45,12 @@
     <!-- Hero Section -->
     <section class="bg-primary-700 relative overflow-hidden">
         <div class="absolute inset-0 opacity-10 bg-pattern"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20 relative z-10">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
                 <div>
                     <span class="bg-primary-600 text-primary-50 px-4 py-1 rounded-full text-sm font-medium inline-block mb-6">Digital Library System</span>
                     <h1 class="text-4xl md:text-5xl font-bold text-white mb-6 leading-tight">Discover a World of Knowledge at Your Fingertips</h1>
                     <p class="text-lg md:text-xl text-primary-50 mb-8">Explore our vast collection of books, journals, and digital resources. Find your next great read or research material with ease.</p>
-                    
                     <!-- Quick Search -->
                     <div class="bg-white bg-opacity-20 backdrop-filter backdrop-blur-sm p-2 rounded-lg mb-8">
                         <form action="{{ route('books.index') }}" method="GET" class="flex items-center">
@@ -75,7 +64,6 @@
                             </button>
                         </form>
                     </div>
-                    
                     <div class="flex flex-wrap gap-4">
                         <a href="{{ route('books.index') }}" class="btn bg-white text-primary-700 hover:bg-primary-50 px-6 py-3 rounded-md font-medium inline-flex items-center transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
@@ -90,7 +78,6 @@
                             {{ Auth::check() ? 'Go to Dashboard' : 'Login' }}
                         </a>
                     </div>
-                    
                     <div class="mt-10 flex items-center">
                         <div class="flex -space-x-2">
                             <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" class="w-8 h-8 rounded-full border-2 border-white" alt="User">

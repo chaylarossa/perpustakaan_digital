@@ -419,4 +419,30 @@ class ReportController extends Controller
 
         return response()->stream($callback, 200, $headers);
     }
+
+    /**
+     * Export Borrowings Report to Excel
+     */
+    public function exportBorrowingsExcel(Request $request)
+    {
+        // Validate required parameters
+        $request->validate([
+            'month' => 'required|integer|min:1|max:12',
+            'year' => 'required|integer|min:2000|max:2100',
+        ]);
+
+        $month = $request->input('month');
+        $year = $request->input('year');
+
+        // Get borrowings for the selected month and year
+        $borrowings = \App\Models\Borrowing::with(['user', 'book'])
+            ->whereYear('borrow_date', $year)
+            ->whereMonth('borrow_date', $month)
+            ->orderBy('borrow_date', 'DESC')
+            ->get();
+
+        // Create export instance and download
+        $export = new \App\Exports\BorrowingsExport($borrowings, $month, $year);
+        return $export->download();
+    }
 }

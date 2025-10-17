@@ -135,12 +135,33 @@ class BorrowingController extends Controller
     {
         // Validate request
         $request->validate([
+            'borrow_date' => 'required|date|after_or_equal:today|before_or_equal:' . date('Y-m-d', strtotime('+30 days')),
+            'due_date' => 'required|date|after:borrow_date|before_or_equal:' . date('Y-m-d', strtotime('+60 days')),
             'notes' => 'nullable|string|max:500',
             'agree_terms' => 'required|accepted'
         ], [
+            'borrow_date.required' => 'Tanggal mulai pinjam harus diisi.',
+            'borrow_date.after_or_equal' => 'Tanggal mulai pinjam tidak boleh kurang dari hari ini.',
+            'borrow_date.before_or_equal' => 'Tanggal mulai pinjam maksimal 30 hari dari sekarang.',
+            'due_date.required' => 'Tanggal pengembalian harus diisi.',
+            'due_date.after' => 'Tanggal pengembalian harus setelah tanggal mulai pinjam.',
+            'due_date.before_or_equal' => 'Durasi peminjaman maksimal 60 hari.',
             'agree_terms.required' => 'Anda harus menyetujui syarat dan ketentuan.',
             'agree_terms.accepted' => 'Anda harus menyetujui syarat dan ketentuan.'
         ]);
+        
+        // Additional validation: Check duration
+        $borrowDate = \Carbon\Carbon::parse($request->borrow_date);
+        $dueDate = \Carbon\Carbon::parse($request->due_date);
+        $duration = $borrowDate->diffInDays($dueDate);
+        
+        if ($duration > 60) {
+            return back()->withInput()->withErrors(['due_date' => 'Durasi peminjaman maksimal 60 hari.']);
+        }
+        
+        if ($duration < 1) {
+            return back()->withInput()->withErrors(['due_date' => 'Durasi peminjaman minimal 1 hari.']);
+        }
 
         // Check if user is admin or librarian - only members can borrow books
         if (auth()->user()->isAdmin() || auth()->user()->isLibrarian()) {
@@ -203,12 +224,12 @@ class BorrowingController extends Controller
             $user->save();
         }
         
-        // Create borrowing request with pending status
+        // Create borrowing request with pending status and user-selected dates
         $borrowing = new \App\Models\Borrowing([
             'user_id' => auth()->id(),
             'book_id' => $book->id,
-            'borrow_date' => now(),
-            'due_date' => now()->addDays(14), // 14 days borrowing period
+            'borrow_date' => $request->borrow_date,
+            'due_date' => $request->due_date,
             'status' => 'pending',
             'user_notes' => $request->notes
         ]);
@@ -310,6 +331,16 @@ class BorrowingController extends Controller
         $book->stock -= 1;
         $book->save();
         
+        // Send notification to member
+        \App\Models\Notification::create([
+            'user_id' => $borrowing->user_id,
+            'type' => 'borrowing_approved',
+            'title' => 'Permintaan Peminjaman Disetujui',
+            'message' => 'Permintaan peminjaman buku "' . $book->title . '" telah disetujui. Silakan datang ke perpustakaan untuk mengambil buku' . ($book->shelf_number ? ' di rak nomor ' . $book->shelf_number : '') . '.',
+            'related_id' => $borrowing->id,
+            'related_type' => 'borrowing',
+        ]);
+        
         return back()->with('success', 'Borrowing request approved successfully.');
     }
     
@@ -325,14 +356,30 @@ class BorrowingController extends Controller
             return back()->with('error', 'This request has already been processed.');
         }
         
+        // Validate rejection reason
+        $request->validate([
+            'reason' => 'required|string|max:1000'
+        ], [
+            'reason.required' => 'Please provide a reason for rejection.'
+        ]);
+        
         // Reject the borrowing
         $borrowing->status = 'rejected';
         $borrowing->approved_by = auth()->id();
         $borrowing->approved_at = now();
-        $borrowing->rejection_reason = $request->input('reason', 'No reason provided');
+        $borrowing->rejection_reason = $request->input('reason');
         $borrowing->save();
         
-        return back()->with('success', 'Borrowing request rejected.');
+        // Send rejection notification to member
+        \App\Models\Notification::create([
+            'user_id' => $borrowing->user_id,
+            'type' => 'borrowing_rejected',
+            'title' => 'Permintaan Peminjaman Ditolak',
+            'message' => 'Permintaan peminjaman buku "' . $borrowing->book->title . '" ditolak. Alasan: ' . $borrowing->rejection_reason,
+            'borrowing_id' => $borrowing->id,
+        ]);
+        
+        return back()->with('success', 'Borrowing request rejected. Notification sent to member.');
     }
     
     /**
@@ -364,29 +411,8 @@ class BorrowingController extends Controller
      */
     public function choosePickupMethod(Request $request, $id)
     {
-        $borrowing = \App\Models\Borrowing::findOrFail($id);
-        
-        // Verify ownership
-        if ($borrowing->user_id !== auth()->id()) {
-            return back()->with('error', 'Unauthorized action.');
-        }
-        
-        // Verify status
-        if ($borrowing->status !== 'approved') {
-            return back()->with('error', 'Borrowing is not in approved status.');
-        }
-        
-        // Verify penalty agreement if needed
-        if ($borrowing->penalty_rate > 1000 && !$borrowing->penalty_agreement_accepted) {
-            return back()->with('error', 'Anda harus menyetujui perjanjian denda terlebih dahulu.');
-        }
-        
-        // Update pickup method
-        $borrowing->pickup_method = 'self-pickup';
-        $borrowing->delivery_method_chosen = true;
-        $borrowing->save();
-        
-        return redirect()->route('user.borrowings')->with('success', '✓ Metode pengambilan berhasil dipilih! Silakan datang ke perpustakaan untuk mengambil buku.');
+        // Method removed - all books must be picked up at the library
+        return redirect()->route('user.borrowings')->with('info', 'Semua buku harus diambil langsung di perpustakaan.');
     }
     
     /**
@@ -394,49 +420,7 @@ class BorrowingController extends Controller
      */
     public function submitDeliveryRequest(Request $request, $id)
     {
-        $borrowing = \App\Models\Borrowing::findOrFail($id);
-        
-        // Verify ownership
-        if ($borrowing->user_id !== auth()->id()) {
-            return back()->with('error', 'Unauthorized action.');
-        }
-        
-        // Verify status
-        if ($borrowing->status !== 'approved') {
-            return back()->with('error', 'Borrowing is not in approved status.');
-        }
-        
-        // Verify penalty agreement if needed
-        if ($borrowing->penalty_rate > 1000 && !$borrowing->penalty_agreement_accepted) {
-            return back()->with('error', 'Anda harus menyetujui perjanjian denda terlebih dahulu.');
-        }
-        
-        // Validate request
-        $request->validate([
-            'delivery_address' => 'required|string|max:500',
-            'phone_number' => 'required|string|max:20',
-            'delivery_speed' => 'required|in:regular,express',
-        ]);
-        
-        // Calculate delivery cost
-        $deliveryCost = $request->delivery_speed === 'regular' ? 15000 : 30000;
-        
-        // Create delivery request
-        $deliveryRequest = \App\Models\DeliveryRequest::create([
-            'borrowing_id' => $borrowing->id,
-            'user_id' => auth()->id(),
-            'delivery_address' => $request->delivery_address,
-            'phone_number' => $request->phone_number,
-            'delivery_speed' => $request->delivery_speed,
-            'delivery_cost' => $deliveryCost,
-            'status' => 'pending',
-        ]);
-        
-        // Update borrowing
-        $borrowing->pickup_method = 'delivery';
-        $borrowing->delivery_method_chosen = true;
-        $borrowing->save();
-        
-        return redirect()->route('user.borrowings')->with('success', '🚚 Permintaan pengantaran berhasil dikirim! Buku akan segera diantarkan ke alamat Anda.');
+        // Method removed - delivery service is no longer available
+        return redirect()->route('user.borrowings')->with('info', 'Layanan pengantaran tidak tersedia. Silakan ambil buku di perpustakaan.');
     }
 }

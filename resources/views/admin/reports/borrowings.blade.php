@@ -38,12 +38,20 @@
                     </p>
                 </div>
                 <div class="mt-4 md:mt-0 flex gap-3">
-                    <!-- Download Buttons -->
+                    <!-- Download PDF Button -->
                     <button onclick="downloadReport('pdf')" class="btn bg-red-600 hover:bg-red-700 text-white flex items-center">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                         </svg>
                         Download PDF
+                    </button>
+
+                    <!-- Download Excel Button -->
+                    <button onclick="openExcelModal()" class="btn bg-green-600 hover:bg-green-700 text-white flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Download Excel
                     </button>
                 </div>
             </div>
@@ -211,10 +219,120 @@
             {{ $borrowings->withQueryString()->links() }}
         </div>
     </div>
+
+    <!-- Excel Export Modal -->
+    <div id="excelModal" class="fixed z-50 inset-0 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeExcelModal()"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-green-100 sm:mx-0 sm:h-10 sm:w-10">
+                            <svg class="h-6 w-6 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left flex-1">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                                Unduh Laporan Excel
+                            </h3>
+                            <div class="mt-4">
+                                <p class="text-sm text-gray-500 mb-4">
+                                    Pilih bulan dan tahun untuk laporan peminjaman yang ingin diunduh.
+                                </p>
+                                <form id="excelExportForm">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label for="export_month" class="block text-sm font-medium text-gray-700 mb-1">Bulan</label>
+                                            <select id="export_month" name="month" class="form-input block w-full" required>
+                                                <option value="">Pilih Bulan</option>
+                                                <option value="1">Januari</option>
+                                                <option value="2">Februari</option>
+                                                <option value="3">Maret</option>
+                                                <option value="4">April</option>
+                                                <option value="5">Mei</option>
+                                                <option value="6">Juni</option>
+                                                <option value="7">Juli</option>
+                                                <option value="8">Agustus</option>
+                                                <option value="9">September</option>
+                                                <option value="10" {{ date('n') == 10 ? 'selected' : '' }}>Oktober</option>
+                                                <option value="11">November</option>
+                                                <option value="12">Desember</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="export_year" class="block text-sm font-medium text-gray-700 mb-1">Tahun</label>
+                                            <select id="export_year" name="year" class="form-input block w-full" required>
+                                                <option value="">Pilih Tahun</option>
+                                                @for($y = date('Y'); $y >= 2020; $y--)
+                                                    <option value="{{ $y }}" {{ $y == date('Y') ? 'selected' : '' }}>{{ $y }}</option>
+                                                @endfor
+                                            </select>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" onclick="downloadExcel()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm">
+                        <svg class="h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Unduh Excel
+                    </button>
+                    <button type="button" onclick="closeExcelModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
 <script>
+// Excel Modal Functions
+function openExcelModal() {
+    document.getElementById('excelModal').classList.remove('hidden');
+    // Set current month as default
+    const currentMonth = {{ date('n') }};
+    const currentYear = {{ date('Y') }};
+    document.getElementById('export_month').value = currentMonth;
+    document.getElementById('export_year').value = currentYear;
+}
+
+function closeExcelModal() {
+    document.getElementById('excelModal').classList.add('hidden');
+}
+
+function downloadExcel() {
+    const month = document.getElementById('export_month').value;
+    const year = document.getElementById('export_year').value;
+    
+    if (!month || !year) {
+        alert('Silakan pilih bulan dan tahun terlebih dahulu');
+        return;
+    }
+    
+    @if(Auth::user()->isAdmin())
+        const prefix = 'admin';
+    @else
+        const prefix = 'librarian';
+    @endif
+    
+    const url = '/' + prefix + '/reports/export/borrowings-excel?month=' + month + '&year=' + year;
+    window.location.href = url;
+    
+    // Close modal after download
+    setTimeout(() => {
+        closeExcelModal();
+    }, 500);
+}
+
+// PDF Download Function
 function downloadReport(format) {
     @if(Auth::user()->isAdmin())
         const prefix = 'admin';

@@ -112,6 +112,61 @@
                 <h3 class="text-lg font-semibold text-gray-900 mb-4">Borrowing Details</h3>
                 
                 <div class="space-y-4">
+                    <!-- Borrowing Schedule -->
+                    <div class="bg-gradient-to-r from-primary-50 to-blue-50 border border-primary-200 rounded-lg p-4">
+                        <h4 class="text-sm font-semibold text-gray-900 mb-3 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-primary-600" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
+                            </svg>
+                            Jadwal Peminjaman
+                        </h4>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Start Date -->
+                            <div>
+                                <label for="borrow_date" class="block text-sm font-medium text-gray-700 mb-1">
+                                    Tanggal Mulai Pinjam <span class="text-red-500">*</span>
+                                </label>
+                                <input type="date" name="borrow_date" id="borrow_date" 
+                                       value="{{ old('borrow_date', date('Y-m-d')) }}"
+                                       min="{{ date('Y-m-d') }}"
+                                       max="{{ date('Y-m-d', strtotime('+30 days')) }}"
+                                       class="form-input mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500" 
+                                       required
+                                       onchange="updateDueDate()">
+                                <p class="mt-1 text-xs text-gray-500">Pilih tanggal Anda ingin mulai meminjam</p>
+                                @error('borrow_date')
+                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            
+                            <!-- Due Date -->
+                            <div>
+                                <label for="due_date" class="block text-sm font-medium text-gray-700 mb-1">
+                                    Tanggal Harus Kembali <span class="text-red-500">*</span>
+                                </label>
+                                <input type="date" name="due_date" id="due_date" 
+                                       value="{{ old('due_date', date('Y-m-d', strtotime('+14 days'))) }}"
+                                       min="{{ date('Y-m-d', strtotime('+1 day')) }}"
+                                       max="{{ date('Y-m-d', strtotime('+60 days')) }}"
+                                       class="form-input mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500" 
+                                       required>
+                                <p class="mt-1 text-xs text-gray-500">Maksimal 60 hari dari tanggal mulai</p>
+                                @error('due_date')
+                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+                        
+                        <!-- Duration Info -->
+                        <div id="durationInfo" class="mt-3 p-3 bg-white rounded-lg border border-gray-200">
+                            <p class="text-sm text-gray-700">
+                                <span class="font-semibold">Durasi Peminjaman:</span> 
+                                <span id="durationDays" class="text-primary-600 font-bold">14</span> hari
+                            </p>
+                        </div>
+                    </div>
+                    
                     <div>
                         <label for="notes" class="form-label">Notes (Optional)</label>
                         <textarea name="notes" id="notes" rows="3" class="form-input mt-1 block w-full" placeholder="Any special requests or notes for the librarian...">{{ old('notes') }}</textarea>
@@ -122,7 +177,7 @@
                     
                     <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
                         <p class="text-sm text-blue-800">
-                            <strong>Borrowing Period:</strong> 14 days from approval date
+                            <strong>💡 Info:</strong> Anda dapat memilih tanggal mulai dan tanggal pengembalian sesuai kebutuhan Anda. Durasi peminjaman maksimal 60 hari.
                         </p>
                         <p class="text-sm text-blue-800 mt-1">
                             <strong>Your Member ID:</strong> <span class="font-mono">{{ auth()->user()->member_id ?? 'Will be assigned' }}</span>
@@ -192,12 +247,90 @@
         const agreeCheckbox = document.getElementById('agree_terms');
         const submitBtn = document.getElementById('submitBtn');
         const borrowingForm = document.getElementById('borrowingForm');
+        const borrowDateInput = document.getElementById('borrow_date');
+        const dueDateInput = document.getElementById('due_date');
         
         if (agreeCheckbox && submitBtn) {
             agreeCheckbox.addEventListener('change', function() {
                 submitBtn.disabled = !this.checked;
             });
         }
+        
+        // Calculate and display duration
+        function calculateDuration() {
+            if (borrowDateInput && dueDateInput) {
+                const borrowDate = new Date(borrowDateInput.value);
+                const dueDate = new Date(dueDateInput.value);
+                
+                if (borrowDate && dueDate && dueDate > borrowDate) {
+                    const diffTime = Math.abs(dueDate - borrowDate);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    
+                    document.getElementById('durationDays').textContent = diffDays;
+                    
+                    // Warning if duration is too long
+                    const durationInfo = document.getElementById('durationInfo');
+                    if (diffDays > 30) {
+                        durationInfo.classList.add('border-yellow-300', 'bg-yellow-50');
+                        durationInfo.classList.remove('border-gray-200', 'bg-white');
+                        durationInfo.innerHTML = `
+                            <p class="text-sm text-yellow-800">
+                                <span class="font-semibold">⚠️ Durasi Peminjaman:</span> 
+                                <span class="text-yellow-900 font-bold">${diffDays}</span> hari
+                                <br><span class="text-xs">Durasi cukup panjang. Pastikan Anda dapat mengembalikan tepat waktu untuk menghindari denda.</span>
+                            </p>
+                        `;
+                    } else {
+                        durationInfo.classList.remove('border-yellow-300', 'bg-yellow-50');
+                        durationInfo.classList.add('border-gray-200', 'bg-white');
+                        durationInfo.innerHTML = `
+                            <p class="text-sm text-gray-700">
+                                <span class="font-semibold">Durasi Peminjaman:</span> 
+                                <span id="durationDays" class="text-primary-600 font-bold">${diffDays}</span> hari
+                            </p>
+                        `;
+                    }
+                }
+            }
+        }
+        
+        // Update due date min value when borrow date changes
+        window.updateDueDate = function() {
+            if (borrowDateInput && dueDateInput) {
+                const borrowDate = new Date(borrowDateInput.value);
+                const nextDay = new Date(borrowDate);
+                nextDay.setDate(nextDay.getDate() + 1);
+                
+                const maxDate = new Date(borrowDate);
+                maxDate.setDate(maxDate.getDate() + 60);
+                
+                // Update min and max for due date
+                dueDateInput.min = nextDay.toISOString().split('T')[0];
+                dueDateInput.max = maxDate.toISOString().split('T')[0];
+                
+                // If current due date is before new min, update it
+                const currentDueDate = new Date(dueDateInput.value);
+                if (currentDueDate < nextDay) {
+                    const suggestedDueDate = new Date(borrowDate);
+                    suggestedDueDate.setDate(suggestedDueDate.getDate() + 14);
+                    dueDateInput.value = suggestedDueDate.toISOString().split('T')[0];
+                }
+                
+                calculateDuration();
+            }
+        };
+        
+        // Listen to date changes
+        if (borrowDateInput) {
+            borrowDateInput.addEventListener('change', updateDueDate);
+        }
+        
+        if (dueDateInput) {
+            dueDateInput.addEventListener('change', calculateDuration);
+        }
+        
+        // Initial calculation
+        calculateDuration();
         
         // Form submission confirmation
         if (borrowingForm) {
@@ -208,7 +341,36 @@
                     return false;
                 }
                 
-                if (!confirm('Apakah Anda yakin ingin mengajukan permintaan peminjaman buku ini?')) {
+                // Validate dates
+                const borrowDate = new Date(borrowDateInput.value);
+                const dueDate = new Date(dueDateInput.value);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                if (borrowDate < today) {
+                    e.preventDefault();
+                    alert('Tanggal mulai pinjam tidak boleh kurang dari hari ini.');
+                    return false;
+                }
+                
+                if (dueDate <= borrowDate) {
+                    e.preventDefault();
+                    alert('Tanggal pengembalian harus setelah tanggal mulai pinjam.');
+                    return false;
+                }
+                
+                const diffTime = Math.abs(dueDate - borrowDate);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                if (diffDays > 60) {
+                    e.preventDefault();
+                    alert('Durasi peminjaman maksimal 60 hari.');
+                    return false;
+                }
+                
+                const confirmMessage = `Apakah Anda yakin ingin mengajukan permintaan peminjaman buku ini?\n\nTanggal Pinjam: ${borrowDateInput.value}\nTanggal Kembali: ${dueDateInput.value}\nDurasi: ${diffDays} hari`;
+                
+                if (!confirm(confirmMessage)) {
                     e.preventDefault();
                     return false;
                 }

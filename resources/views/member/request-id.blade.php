@@ -94,7 +94,7 @@
                                         <li><strong>Admin Approve</strong> → Admin memberikan Member ID (contoh: MEM000001)</li>
                                         <li><strong>Request Peminjaman</strong> → Anda pilih buku dan request ke pustakawan</li>
                                         <li><strong>Pustakawan Approve</strong> → Pustakawan cek history Anda dan approve</li>
-                                        <li><strong>Pilih Pengambilan</strong> → Anda pilih ambil sendiri atau diantar</li>
+                                        <li><strong>Ambil Buku</strong> → Anda datang ke perpustakaan untuk mengambil buku</li>
                                     </ol>
                                 </div>
                             </div>

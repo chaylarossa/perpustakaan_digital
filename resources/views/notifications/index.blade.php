@@ -42,6 +42,18 @@
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                                                 </svg>
                                             </div>
+                                        @elseif($notification->type === 'member_id_approved')
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+                                                <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+                                                </svg>
+                                            </div>
+                                        @elseif($notification->type === 'member_id_rejected')
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-red-100 flex items-center justify-center">
+                                                <svg class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                            </div>
                                         @else
                                             <div class="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
                                                 <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -96,9 +108,17 @@
                                     </form>
                                 @endif
                                 
-                                @if($notification->borrowing && $notification->type === 'borrowing_approved')
+                                @if($notification->type === 'member_id_approved')
                                     <a href="{{ route('user.borrowings') }}" class="text-sm text-green-600 hover:text-green-800 font-medium">
-                                        Lihat Detail & Pilih Pengambilan →
+                                        Mulai Pinjam Buku →
+                                    </a>
+                                @elseif($notification->type === 'member_id_rejected')
+                                    <a href="{{ route('member-id.request') }}" class="text-sm text-red-600 hover:text-red-800 font-medium">
+                                        Ajukan Ulang →
+                                    </a>
+                                @elseif($notification->borrowing && $notification->type === 'borrowing_approved')
+                                    <a href="{{ route('user.borrowings') }}" class="text-sm text-green-600 hover:text-green-800 font-medium">
+                                        Lihat Detail →
                                     </a>
                                 @elseif($notification->borrowing)
                                     <a href="{{ route('user.borrowings') }}" class="text-sm text-gray-600 hover:text-gray-800 font-medium">

@@ -64,7 +64,43 @@ class BookController extends Controller
         $years = \App\Models\Book::distinct()->orderBy('publication_year', 'desc')->pluck('publication_year');
         $languages = \App\Models\Book::distinct()->orderBy('language')->pluck('language');
 
-        return view('books.index', compact('books', 'categories', 'years', 'languages'));
+        // Get recommended books by explicit titles (preserve given order)
+        $wantedTitles = [
+            'Cantik Itu Luka',
+            'Laut Bercerita',
+            '3726 mdpl',
+            "Harry Potter and the Sorcerer's Stone",
+        ];
+        $recommendedBooks = \App\Models\Book::with('category')
+            ->whereIn('title', $wantedTitles)
+            ->where('stock', '>', 0)
+            ->get()
+            ->sortBy(function($b) use ($wantedTitles) {
+                return array_search($b->title, $wantedTitles);
+            })
+            ->values();
+        // If some titles are missing, backfill with newest available to keep 4 items
+        if ($recommendedBooks->count() < 4) {
+            $needed = 4 - $recommendedBooks->count();
+            $fallbacks = \App\Models\Book::with('category')
+                ->where('stock', '>', 0)
+                ->whereNotIn('title', $recommendedBooks->pluck('title'))
+                ->orderBy('created_at', 'desc')
+                ->take($needed)
+                ->get();
+            $recommendedBooks = $recommendedBooks->concat($fallbacks);
+        }
+        
+        // Calculate available copies for recommended books
+        foreach ($recommendedBooks as $book) {
+            $borrowedCount = \App\Models\Borrowing::where('book_id', $book->id)
+                ->whereIn('status', ['pending', 'approved', 'borrowed', 'overdue'])
+                ->whereNull('return_date')
+                ->count();
+            $book->availableCopies = $book->stock - $borrowedCount;
+        }
+
+        return view('books.index', compact('books', 'categories', 'years', 'languages', 'recommendedBooks'));
     }
 
     /**
@@ -93,6 +129,7 @@ class BookController extends Controller
             'publisher' => 'nullable|max:255',
             'language' => 'nullable|max:50',
             'pages' => 'nullable|integer|min:1',
+            'shelf_number' => 'required|string|max:50',
         ]);
 
         $book = new \App\Models\Book($request->except('cover_image', 'slug'));
@@ -190,6 +227,7 @@ class BookController extends Controller
             'publisher' => 'nullable|max:255',
             'language' => 'nullable|max:50',
             'pages' => 'nullable|integer|min:1',
+            'shelf_number' => 'required|string|max:50',
         ]);
 
         $book->fill($request->except('cover_image', 'slug'));

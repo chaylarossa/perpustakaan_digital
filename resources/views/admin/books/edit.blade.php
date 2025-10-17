@@ -128,7 +128,6 @@
             </div>
             <div class="p-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <!-- Title -->
                     <div class="md:col-span-2">
                         <label for="title" class="block text-sm font-medium text-gray-700 mb-1">
@@ -236,6 +235,20 @@
                             class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500" 
                             placeholder="e.g., 320">
                         @error('pages')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    
+                    <!-- Shelf Number -->
+                    <div>
+                        <label for="shelf_number" class="block text-sm font-medium text-gray-700 mb-1">
+                            Nomor Rak <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" name="shelf_number" id="shelf_number" value="{{ old('shelf_number', $book->shelf_number) }}" 
+                            class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500" 
+                            placeholder="e.g., A-1, B-5" required>
+                        <p class="mt-1 text-xs text-gray-500">Nomor rak tempat buku disimpan di perpustakaan</p>
+                        @error('shelf_number')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>

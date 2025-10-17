@@ -47,10 +47,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/books/{book}/borrow', [App\Http\Controllers\BorrowingController::class, 'borrow'])->name('books.borrow.submit');
     Route::post('/borrowings/{borrowing}/return', [App\Http\Controllers\BorrowingController::class, 'return'])->name('borrowings.return');
     
-    // Borrowing actions - penalty agreement, pickup method, delivery
+    // Borrowing actions - penalty agreement
     Route::post('/borrowings/{borrowing}/accept-penalty', [App\Http\Controllers\BorrowingController::class, 'acceptPenaltyAgreement'])->name('borrowings.accept-penalty');
-    Route::post('/borrowings/{borrowing}/pickup-method', [App\Http\Controllers\BorrowingController::class, 'choosePickupMethod'])->name('borrowings.pickup-method');
-    Route::post('/borrowings/{borrowing}/delivery-request', [App\Http\Controllers\BorrowingController::class, 'submitDeliveryRequest'])->name('borrowings.delivery-request');
     
     // Member ID Request
     Route::get('/member/request-id', [App\Http\Controllers\MemberIdRequestController::class, 'index'])->name('member.id.request');
@@ -107,6 +105,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/reports/export/books', [App\Http\Controllers\ReportController::class, 'exportBooks'])->name('reports.export.books');
     Route::get('/reports/export/users', [App\Http\Controllers\ReportController::class, 'exportUsers'])->name('reports.export.users');
     Route::get('/reports/export/borrowings', [App\Http\Controllers\ReportController::class, 'exportBorrowings'])->name('reports.export.borrowings');
+    Route::get('/reports/export/borrowings-excel', [App\Http\Controllers\ReportController::class, 'exportBorrowingsExcel'])->name('reports.export.borrowings.excel');
     
     // User/Staff management
     Route::resource('users', App\Http\Controllers\Admin\UserController::class);
@@ -135,4 +134,5 @@ Route::middleware(['auth', 'librarian'])->prefix('librarian')->name('librarian.'
     Route::get('/reports/export/books', [App\Http\Controllers\ReportController::class, 'exportBooks'])->name('reports.export.books');
     Route::get('/reports/export/users', [App\Http\Controllers\ReportController::class, 'exportUsers'])->name('reports.export.users');
     Route::get('/reports/export/borrowings', [App\Http\Controllers\ReportController::class, 'exportBorrowings'])->name('reports.export.borrowings');
+    Route::get('/reports/export/borrowings-excel', [App\Http\Controllers\ReportController::class, 'exportBorrowingsExcel'])->name('reports.export.borrowings.excel');
 });

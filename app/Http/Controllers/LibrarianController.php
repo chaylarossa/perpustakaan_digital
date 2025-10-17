@@ -209,11 +209,12 @@ class LibrarianController extends Controller
         $borrowing->save();
         
         // Send approval notification
-        $message = 'Permintaan peminjaman buku "' . $borrowing->book->title . '" telah disetujui! ';
+        $book = $borrowing->book;
+        $message = 'Permintaan peminjaman buku "' . $book->title . '" telah disetujui! ';
         if ($lateReturnsCount > 0) {
-            $message .= 'PENTING: Karena Anda pernah terlambat mengembalikan buku, denda keterlambatan naik menjadi Rp 5.000/hari. Silakan setujui kebijakan denda baru dan pilih metode pengambilan buku.';
+            $message .= 'PENTING: Karena Anda pernah terlambat mengembalikan buku, denda keterlambatan naik menjadi Rp 5.000/hari. Silakan datang ke perpustakaan untuk mengambil buku' . ($book->shelf_number ? ' di rak nomor ' . $book->shelf_number : '') . '.';
         } else {
-            $message .= 'Silakan pilih metode pengambilan buku (ambil sendiri atau diantar).';
+            $message .= 'Silakan datang ke perpustakaan untuk mengambil buku' . ($book->shelf_number ? ' di rak nomor ' . $book->shelf_number : '') . '.';
         }
         
         \App\Models\Notification::create([

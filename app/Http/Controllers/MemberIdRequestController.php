@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -40,20 +41,40 @@ class MemberIdRequestController extends Controller
             'member_id_requested_at' => now(),
         ]);
 
+        // Create notification for ALL admins
+        $admins = User::where('role', 'admin')->get();
+        foreach ($admins as $admin) {
+            Notification::create([
+                'user_id' => $admin->id,
+                'type' => 'member_id_request',
+                'title' => 'Permintaan Member ID Baru',
+                'message' => $user->name . ' mengajukan permintaan Member ID. Email: ' . $user->email,
+            ]);
+        }
+
         return redirect()->route('dashboard')->with('success', 'Permintaan Member ID berhasil diajukan. Menunggu persetujuan admin.');
     }
 
     /**
-     * Admin view all member ID requests
+     * Admin view all member ID requests (as notifications)
      */
     public function adminIndex()
     {
+        // Get all pending member ID request notifications for the current admin
+        $notifications = Notification::where('user_id', auth()->id())
+            ->where('type', 'member_id_request')
+            ->where('is_read', false)
+            ->orderBy('created_at', 'desc')
+            ->with('user') // We'll need to add this relation
+            ->get();
+
+        // Also get the actual users who requested
         $requests = User::where('member_id_requested', true)
             ->where('member_id_approved', false)
             ->orderBy('member_id_requested_at', 'desc')
             ->get();
 
-        return view('admin.member-id-requests', compact('requests'));
+        return view('admin.member-id-requests', compact('notifications', 'requests'));
     }
 
     /**
@@ -83,6 +104,23 @@ class MemberIdRequestController extends Controller
             'current_penalty_rate' => 1000, // Default penalty rate
         ]);
 
+        // Send notification to the member
+        Notification::create([
+            'user_id' => $user->id,
+            'type' => 'member_id_approved',
+            'title' => 'Member ID Disetujui',
+            'message' => 'Selamat! Permintaan Member ID Anda telah disetujui. Member ID Anda: ' . $user->member_id . '. Anda sekarang dapat mengajukan peminjaman buku.',
+        ]);
+
+        // Mark admin's notification as read
+        Notification::where('type', 'member_id_request')
+            ->where('message', 'LIKE', '%' . $user->email . '%')
+            ->where('is_read', false)
+            ->update([
+                'is_read' => true,
+                'read_at' => now()
+            ]);
+
         return redirect()->back()->with('success', 'Member ID untuk ' . $user->name . ' telah disetujui.');
     }
 
@@ -97,11 +135,28 @@ class MemberIdRequestController extends Controller
             return redirect()->back()->with('error', 'User belum mengajukan permintaan Member ID.');
         }
 
+        // Send notification to the member
+        Notification::create([
+            'user_id' => $user->id,
+            'type' => 'member_id_rejected',
+            'title' => 'Member ID Ditolak',
+            'message' => 'Maaf, permintaan Member ID Anda telah ditolak oleh admin. Silakan hubungi admin untuk informasi lebih lanjut atau ajukan ulang.',
+        ]);
+
         // Reset request
         $user->update([
             'member_id_requested' => false,
             'member_id_requested_at' => null,
         ]);
+
+        // Mark admin's notification as read
+        Notification::where('type', 'member_id_request')
+            ->where('message', 'LIKE', '%' . $user->email . '%')
+            ->where('is_read', false)
+            ->update([
+                'is_read' => true,
+                'read_at' => now()
+            ]);
 
         return redirect()->back()->with('success', 'Permintaan Member ID untuk ' . $user->name . ' telah ditolak.');
     }

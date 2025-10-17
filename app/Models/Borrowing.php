@@ -28,8 +28,6 @@ class Borrowing extends Model
         'penalty_rate',
         'notification_sent',
         'notification_sent_at',
-        'delivery_method_chosen',
-        'pickup_method',
     ];
 
     protected $casts = [
@@ -41,7 +39,6 @@ class Borrowing extends Model
         'penalty_rate' => 'decimal:2',
         'notification_sent' => 'boolean',
         'notification_sent_at' => 'datetime',
-        'delivery_method_chosen' => 'boolean',
     ];
 
     /**

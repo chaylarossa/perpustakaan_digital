@@ -23,7 +23,7 @@
     <!-- Report Navigation Buttons -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <!-- Books Report Button -->
-        <a href="{{ Auth::user()->isAdmin() ? route('admin.reports.books') : route('librarian.reports.books') }}" class="block bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden border-t-4 border-primary-600">
+        <div class="block bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden border-t-4 border-primary-600">
             <div class="p-6">
                 <div class="flex items-center">
                     <div class="p-3 rounded-full bg-primary-100 text-primary-600">
@@ -31,22 +31,29 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                         </svg>
                     </div>
-                    <div class="ml-4">
+                    <div class="ml-4 flex-1">
                         <h3 class="text-lg font-semibold text-gray-900">Books Report</h3>
                         <p class="text-sm text-gray-500 mt-1">View detailed book statistics</p>
                     </div>
                 </div>
-                <div class="mt-4 flex items-center text-primary-600 text-sm font-medium">
-                    <span>View Report</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
+                <div class="mt-4 flex items-center justify-between gap-2">
+                    <a href="{{ Auth::user()->isAdmin() ? route('admin.reports.books') : route('librarian.reports.books') }}" class="flex-1 flex items-center justify-center px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors">
+                        <span>View Report</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </a>
+                    <a href="{{ Auth::user()->isAdmin() ? route('admin.reports.export.books') : route('librarian.reports.export.books') }}" class="flex items-center justify-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </a>
                 </div>
             </div>
-        </a>
+        </div>
 
         <!-- Users Report Button -->
-        <a href="{{ Auth::user()->isAdmin() ? route('admin.reports.users') : route('librarian.reports.users') }}" class="block bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden border-t-4 border-green-600">
+        <div class="block bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden border-t-4 border-green-600">
             <div class="p-6">
                 <div class="flex items-center">
                     <div class="p-3 rounded-full bg-green-100 text-green-600">
@@ -54,22 +61,29 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                         </svg>
                     </div>
-                    <div class="ml-4">
+                    <div class="ml-4 flex-1">
                         <h3 class="text-lg font-semibold text-gray-900">Users Report</h3>
                         <p class="text-sm text-gray-500 mt-1">View member activity reports</p>
                     </div>
                 </div>
-                <div class="mt-4 flex items-center text-green-600 text-sm font-medium">
-                    <span>View Report</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
+                <div class="mt-4 flex items-center justify-between gap-2">
+                    <a href="{{ Auth::user()->isAdmin() ? route('admin.reports.users') : route('librarian.reports.users') }}" class="flex-1 flex items-center justify-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
+                        <span>View Report</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </a>
+                    <a href="{{ Auth::user()->isAdmin() ? route('admin.reports.export.users') : route('librarian.reports.export.users') }}" class="flex items-center justify-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </a>
                 </div>
             </div>
-        </a>
+        </div>
 
         <!-- Borrowings Report Button -->
-        <a href="{{ Auth::user()->isAdmin() ? route('admin.reports.borrowings') : route('librarian.reports.borrowings') }}" class="block bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden border-t-4 border-amber-600">
+        <div class="block bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden border-t-4 border-amber-600">
             <div class="p-6">
                 <div class="flex items-center">
                     <div class="p-3 rounded-full bg-amber-100 text-amber-600">
@@ -77,19 +91,26 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                         </svg>
                     </div>
-                    <div class="ml-4">
+                    <div class="ml-4 flex-1">
                         <h3 class="text-lg font-semibold text-gray-900">Borrowings Report</h3>
                         <p class="text-sm text-gray-500 mt-1">View borrowing history & stats</p>
                     </div>
                 </div>
-                <div class="mt-4 flex items-center text-amber-600 text-sm font-medium">
-                    <span>View Report</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
+                <div class="mt-4 flex items-center justify-between gap-2">
+                    <a href="{{ Auth::user()->isAdmin() ? route('admin.reports.borrowings') : route('librarian.reports.borrowings') }}" class="flex-1 flex items-center justify-center px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-lg hover:bg-amber-700 transition-colors">
+                        <span>View Report</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </a>
+                    <button onclick="openBorrowingsExcelModal()" class="flex items-center justify-center px-4 py-2 bg-orange-600 text-white text-sm font-medium rounded-lg hover:bg-orange-700 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </button>
                 </div>
             </div>
-        </a>
+        </div>
     </div>
 
     <!-- Main Reports Area -->
@@ -309,4 +330,127 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal for Borrowings Excel Export -->
+    <div id="borrowingsExcelModal" class="fixed z-50 inset-0 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeBorrowingsExcelModal()"></div>
+
+            <!-- Center modal -->
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal panel -->
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-orange-100 sm:mx-0 sm:h-10 sm:w-10">
+                            <svg class="h-6 w-6 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">
+                                Download Borrowings Excel Report
+                            </h3>
+                            <div class="mt-4">
+                                <p class="text-sm text-gray-500 mb-4">
+                                    Select the month and year for the borrowings report you want to download.
+                                </p>
+                                
+                                <div class="grid grid-cols-2 gap-4">
+                                    <!-- Month Selection -->
+                                    <div>
+                                        <label for="excelMonth" class="block text-sm font-medium text-gray-700 mb-2">Month</label>
+                                        <select id="excelMonth" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500">
+                                            <option value="">Select Month</option>
+                                            <option value="1">January</option>
+                                            <option value="2">February</option>
+                                            <option value="3">March</option>
+                                            <option value="4">April</option>
+                                            <option value="5">May</option>
+                                            <option value="6">June</option>
+                                            <option value="7">July</option>
+                                            <option value="8">August</option>
+                                            <option value="9">September</option>
+                                            <option value="10">October</option>
+                                            <option value="11">November</option>
+                                            <option value="12">December</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Year Selection -->
+                                    <div>
+                                        <label for="excelYear" class="block text-sm font-medium text-gray-700 mb-2">Year</label>
+                                        <select id="excelYear" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500">
+                                            <option value="">Select Year</option>
+                                            @for($year = date('Y'); $year >= 2020; $year--)
+                                                <option value="{{ $year }}">{{ $year }}</option>
+                                            @endfor
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    <button type="button" onclick="downloadBorrowingsExcel()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-orange-600 text-base font-medium text-white hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 sm:ml-3 sm:w-auto sm:text-sm">
+                        Download Excel
+                    </button>
+                    <button type="button" onclick="closeBorrowingsExcelModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
+
+@push('scripts')
+<script>
+    // Set default month and year when modal is opened
+    function openBorrowingsExcelModal() {
+        const modal = document.getElementById('borrowingsExcelModal');
+        const monthSelect = document.getElementById('excelMonth');
+        const yearSelect = document.getElementById('excelYear');
+        
+        // Set current month and year as default
+        const now = new Date();
+        monthSelect.value = now.getMonth() + 1; // JavaScript months are 0-indexed
+        yearSelect.value = now.getFullYear();
+        
+        modal.classList.remove('hidden');
+    }
+
+    function closeBorrowingsExcelModal() {
+        const modal = document.getElementById('borrowingsExcelModal');
+        modal.classList.add('hidden');
+    }
+
+    function downloadBorrowingsExcel() {
+        const month = document.getElementById('excelMonth').value;
+        const year = document.getElementById('excelYear').value;
+
+        if (!month || !year) {
+            alert('Please select both month and year');
+            return;
+        }
+
+        // Redirect to export route
+        window.location.href = "{{ route('admin.reports.export.borrowings.excel') }}" + "?month=" + month + "&year=" + year;
+        
+        // Close modal after initiating download
+        setTimeout(() => {
+            closeBorrowingsExcelModal();
+        }, 500);
+    }
+
+    // Close modal when pressing Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeBorrowingsExcelModal();
+        }
+    });
+</script>
+@endpush

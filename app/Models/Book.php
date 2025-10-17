@@ -23,7 +23,8 @@ class Book extends Model
         'stock',
         'cover_image',
         'language',
-        'pages'
+        'pages',
+        'shelf_number'
     ];
 
     /**

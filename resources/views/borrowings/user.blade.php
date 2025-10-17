@@ -11,10 +11,25 @@
     @if(auth()->user()->role === 'member' && auth()->user()->member_id)
     <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg mb-6 p-6 text-white">
         <div class="flex items-center justify-between">
-            <div>
-                <h3 class="text-sm font-medium opacity-90">Your Member ID</h3>
-                <p class="text-3xl font-bold font-mono mt-1">{{ auth()->user()->member_id }}</p>
-                <p class="text-sm opacity-90 mt-2">Show this ID to the librarian when borrowing books</p>
+            <div class="flex items-center gap-4">
+                <!-- Notifikasi Icon -->
+                <div class="relative">
+                    <a href="{{ route('notifications.index') }}" title="Lihat Notifikasi">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-blue-100" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        @if(auth()->user()->unreadNotificationsCount() > 0)
+                            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full px-2 py-0.5 shadow">
+                                {{ auth()->user()->unreadNotificationsCount() }}
+                            </span>
+                        @endif
+                    </a>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium opacity-90">Your Member ID</h3>
+                    <p class="text-3xl font-bold font-mono mt-1">{{ auth()->user()->member_id }}</p>
+                    <p class="text-sm opacity-90 mt-2">Show this ID to the librarian when borrowing books</p>
+                </div>
             </div>
             <div class="text-right">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -139,23 +154,18 @@
                                                         </svg>
                                                         Setujui Denda Baru
                                                     </button>
-                                                @elseif(!$borrowing->delivery_method_chosen)
-                                                    <!-- Need to choose pickup method -->
-                                                    <button type="button" 
-                                                            onclick="openPickupMethodModal({{ $borrowing->id }}, '{{ addslashes($borrowing->book->title) }}')"
-                                                            class="btn btn-sm bg-green-600 hover:bg-green-700 text-white">
-                                                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                                                        </svg>
-                                                        Pilih Pengambilan
-                                                    </button>
                                                 @else
-                                                    <!-- Method chosen - waiting for librarian to process -->
+                                                    <!-- Ready to pick up -->
                                                     <div class="text-sm text-gray-600">
-                                                        <span class="inline-flex items-center px-2 py-1 rounded bg-blue-100 text-blue-800">
-                                                            {{ $borrowing->pickup_method === 'self-pickup' ? '📍 Ambil Sendiri' : '🚚 Diantar' }}
+                                                        <span class="inline-flex items-center px-2 py-1 rounded bg-green-100 text-green-800">
+                                                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                                            </svg>
+                                                            Siap Diambil
                                                         </span>
-                                                        <p class="text-xs text-gray-500 mt-1">Menunggu proses</p>
+                                                        @if($borrowing->book->shelf_number)
+                                                            <p class="text-xs text-gray-600 mt-1">📚 Rak: {{ $borrowing->book->shelf_number }}</p>
+                                                        @endif
                                                     </div>
                                                 @endif
                                             @else
